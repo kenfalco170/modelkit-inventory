@@ -232,6 +232,7 @@ function collectPreloadedTextCatalogs() {
   if (typeof EXTRA_1_72_MODELS  !== 'undefined') addCatalog(EXTRA_1_72_MODELS,  '1:72', 'Aerei / Velivoli');
   if (typeof EXTRA_1_32_MODELS  !== 'undefined') addCatalog(EXTRA_1_32_MODELS,  '1:32', 'Aerei / Velivoli');
   if (typeof EXTRA_1_35_MODELS  !== 'undefined') addCatalog(EXTRA_1_35_MODELS,  '1:35', 'Mezzi Militari');
+  if (typeof HELLER_MODELS      !== 'undefined') addCatalog(HELLER_MODELS,      '1:24', 'Auto Stradali');
 
   // Deduplicate by match key
   const seen = new Set();
@@ -1848,7 +1849,52 @@ async function bootSystem() {
       if (seeded.length > 0) {
         await window.ModelKitStorage.saveModelsBatch(seeded);
         models = seeded;
+        localStorage.setItem('mmk_heller_seeded_v1', '1');
       }
+    } else if (typeof HELLER_MODELS !== 'undefined' && Array.isArray(HELLER_MODELS) && !localStorage.getItem('mmk_heller_seeded_v1')) {
+      // Integra automaticamente (una tantum, senza sovrascrivere nulla) il catalogo Heller nell'archivio locale esistente
+      const existingKeys = new Set();
+      const existingNameKeys = new Set();
+      let maxId = 0;
+      for (const m of models) {
+        const nm = normalizeModel(m);
+        existingKeys.add(getModelMatchKey(nm));
+        existingNameKeys.add(`${String(nm.brand || '').trim().toLowerCase()}|${nm.scale}|${String(nm.name || '').trim().toLowerCase()}`);
+        maxId = Math.max(maxId, parseInt(m.id, 10) || 0);
+      }
+      const nowIso = new Date().toISOString();
+      const toAdd = [];
+      for (const raw of HELLER_MODELS) {
+        const item = normalizeModel({
+          ...raw,
+          status: 'WISHLIST',
+          progress: 0,
+          stage: 'Non Iniziato (Backlog)',
+          location: '',
+          purchasePrice: 0,
+          estimatedValue: 0,
+          aftermarket: '',
+          decalsOriginal: '',
+          decalsAftermarket: '',
+          photo: null,
+          primaryPhotoId: null,
+          addedAt: nowIso
+        });
+        const key = getModelMatchKey(item);
+        const nameKey = `${String(item.brand || '').trim().toLowerCase()}|${item.scale}|${String(item.name || '').trim().toLowerCase()}`;
+        if (existingKeys.has(key) || existingNameKeys.has(nameKey)) continue;
+        existingKeys.add(key);
+        existingNameKeys.add(nameKey);
+        maxId++;
+        item.id = maxId;
+        toAdd.push(item);
+      }
+      if (toAdd.length > 0) {
+        await window.ModelKitStorage.saveModelsBatch(toAdd);
+        models = models.concat(toAdd);
+        showToast(`📦 Catalogo Heller aggiunto (${toAdd.length} nuovi kit) ✓`, 'cyan');
+      }
+      localStorage.setItem('mmk_heller_seeded_v1', '1');
     }
 
     allModels = models.map(normalizeModel);
