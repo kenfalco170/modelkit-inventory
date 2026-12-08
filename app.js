@@ -700,8 +700,16 @@ function renderEditPhotoManager() {
   const strip = $('formPhotosStrip');
   if (!previewImg || !strip) return;
 
-  if (editPhotos.length > 0 && !editPhotos.some(p => p.isPrimary)) {
-    editPhotos[0].isPrimary = true;
+  if (editPhotos.length > 0) {
+    let foundPrimary = false;
+    editPhotos.forEach(p => {
+      if (p.isPrimary && !foundPrimary) {
+        foundPrimary = true;
+      } else {
+        p.isPrimary = false;
+      }
+    });
+    if (!foundPrimary) editPhotos[0].isPrimary = true;
   }
 
   const primary = editPhotos.find(p => p.isPrimary) || editPhotos[0];
@@ -714,11 +722,12 @@ function renderEditPhotoManager() {
 
   strip.innerHTML = editPhotos.map((p, idx) => `
     <div class="photo-thumb-item ${p.isPrimary ? 'is-primary' : ''}">
-      <button type="button" class="photo-thumb-img-btn" data-photo-action="select" data-index="${idx}" title="Anteprima">
+      ${p.isPrimary ? '<span class="photo-primary-tag">★ PRINCIPALE</span>' : ''}
+      <button type="button" class="photo-thumb-img-btn" data-photo-action="select" data-index="${idx}" title="Visualizza anteprima">
         <img src="${p.previewUrl}" alt="Foto ${idx + 1}">
       </button>
       <div class="photo-thumb-controls">
-        <button type="button" class="photo-thumb-btn ${p.isPrimary ? 'active-star' : ''}" data-photo-action="primary" data-index="${idx}" title="Imposta come foto principale">⭐</button>
+        <button type="button" class="photo-thumb-btn photo-star-btn ${p.isPrimary ? 'active-star' : ''}" data-photo-action="primary" data-index="${idx}" title="${p.isPrimary ? 'Foto principale attuale' : 'Imposta come foto principale'}" aria-pressed="${p.isPrimary ? 'true' : 'false'}">${p.isPrimary ? '★' : '☆'}</button>
         <button type="button" class="photo-thumb-btn" data-photo-action="replace" data-index="${idx}" title="Sostituisci foto">🔄</button>
         <button type="button" class="photo-thumb-btn danger-btn" data-photo-action="delete" data-index="${idx}" title="Elimina foto">🗑️</button>
       </div>
@@ -1722,6 +1731,8 @@ function setupEventListeners() {
   $('formPhotosStrip')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-photo-action]');
     if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
     const action = btn.dataset.photoAction;
     const idx = parseInt(btn.dataset.index, 10);
     if (isNaN(idx) || idx < 0 || idx >= editPhotos.length) return;
@@ -1732,6 +1743,7 @@ function setupEventListeners() {
     } else if (action === 'primary') {
       editPhotos.forEach((p, i) => { p.isPrimary = (i === idx); });
       renderEditPhotoManager();
+      showToast('★ Foto principale selezionata (premi SALVA per confermare)', 'cyan');
     } else if (action === 'replace') {
       replacingPhotoIndex = idx;
       $('formPhotoReplaceFile')?.click();

@@ -4482,7 +4482,7 @@ input[name="formStatus"]:checked + .status-radio-pill {
 }
 .photo-thumb-item {
   position: relative;
-  width: 82px;
+  width: 96px;
   flex-shrink: 0;
   background: #0F1F1A;
   border: 2px solid #2E4A40;
@@ -4493,7 +4493,23 @@ input[name="formStatus"]:checked + .status-radio-pill {
 }
 .photo-thumb-item.is-primary {
   border-color: #E3B23C;
-  box-shadow: 0 0 0 1px rgba(227, 178, 60, 0.35);
+  box-shadow: 0 0 0 1px rgba(227, 178, 60, 0.45);
+}
+.photo-primary-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #E3B23C;
+  color: #0F1F1A;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 2px 3px;
+  pointer-events: none;
+  z-index: 2;
 }
 .photo-thumb-img-btn {
   border: none;
@@ -4501,7 +4517,7 @@ input[name="formStatus"]:checked + .status-radio-pill {
   padding: 0;
   cursor: pointer;
   width: 100%;
-  height: 58px;
+  height: 64px;
   display: block;
 }
 .photo-thumb-img-btn img {
@@ -4521,17 +4537,28 @@ input[name="formStatus"]:checked + .status-radio-pill {
   border: none;
   background: transparent;
   color: #9DB5AA;
-  font-size: 11px;
-  padding: 3px 0;
+  font-size: 13px;
+  min-height: 28px;
+  padding: 4px 0;
   cursor: pointer;
-  line-height: 1.2;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .photo-thumb-btn:hover {
   background: #223B32;
   color: #F4F0E4;
 }
+.photo-star-btn {
+  font-size: 16px;
+}
+.photo-star-btn:hover {
+  color: #E3B23C;
+}
 .photo-thumb-btn.active-star {
   color: #E3B23C;
+  background: rgba(227, 178, 60, 0.14);
   font-weight: 800;
 }
 .photo-thumb-btn.danger-btn:hover {
