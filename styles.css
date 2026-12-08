@@ -5,7 +5,7 @@
    Industrial Yellow Accents (#F59E0B)
    ============================================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Chivo:wght@300;400;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+@import url('./fonts/fonts.css');
 
 /* ─── DESIGN TOKENS: INDUSTRIAL WORKBENCH PALETTE ─────────────────────────── */
 :root {
@@ -335,10 +335,6 @@ body.app-auth-locked .cockpit-chassis {
   pointer-events: none;
   user-select: none;
   opacity: 0.22;
-}
-#authModalBackdrop.auth-mandatory-lock {
-  background: rgba(10, 15, 13, 0.90) !important;
-  backdrop-filter: blur(6px);
 }
 
 /* ─── CASSETTE DECK UNIT ────────────────────────────────────────────────── */
@@ -4309,4 +4305,341 @@ input[name="formStatus"]:checked + .status-radio-pill {
 }
 .guide-email-link:hover {
   color: #F4F0E4;
+}
+
+/* =============================================================================
+   LOCAL-ONLY MODE: BACKUP REMINDER, MULTI-PHOTO MANAGER, SETTINGS & IMPORT
+   British Racing Green Palette (#0F1F1A / #172B24 / #2E4A40 / #F4F0E4 / #E3B23C / #D62828)
+   ============================================================================= */
+
+.backup-reminder-banner {
+  background: #172B24;
+  border-bottom: 2px solid #E3B23C;
+  padding: 8px 16px;
+}
+.backup-reminder-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.backup-reminder-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #F4F0E4;
+  letter-spacing: 0.02em;
+}
+.backup-reminder-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.backup-reminder-btn-save {
+  background: #E3B23C;
+  color: #0F1F1A;
+  border: 1.5px solid #E3B23C;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.backup-reminder-btn-save:hover {
+  background: #ECC25A;
+}
+.backup-reminder-btn-dismiss {
+  background: transparent;
+  color: #9DB5AA;
+  border: 1px solid #2E4A40;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.backup-reminder-btn-dismiss:hover {
+  color: #F4F0E4;
+  border-color: #9DB5AA;
+}
+
+/* Multi-Photo Manager in Edit Modal */
+.photo-upload-binnacle {
+  background: #11231D;
+  border: 1.5px solid #2E4A40;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.photo-preview-well {
+  width: 100%;
+  height: 170px;
+  background: #0F1F1A;
+  border: 1px solid #2E4A40;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.photo-preview-well img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.photo-actions-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.photo-action-btn {
+  flex: 1;
+  min-width: 120px;
+  justify-content: center;
+  padding: 7px 10px !important;
+  font-size: 10.5px !important;
+}
+.photo-gallery-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px;
+}
+.photo-gallery-strip:empty {
+  display: none;
+}
+.photo-thumb-item {
+  position: relative;
+  width: 82px;
+  flex-shrink: 0;
+  background: #0F1F1A;
+  border: 2px solid #2E4A40;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.photo-thumb-item.is-primary {
+  border-color: #E3B23C;
+  box-shadow: 0 0 0 1px rgba(227, 178, 60, 0.35);
+}
+.photo-thumb-img-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 58px;
+  display: block;
+}
+.photo-thumb-img-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.photo-thumb-controls {
+  display: flex;
+  justify-content: space-between;
+  background: #172B24;
+  border-top: 1px solid #2E4A40;
+}
+.photo-thumb-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #9DB5AA;
+  font-size: 11px;
+  padding: 3px 0;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.photo-thumb-btn:hover {
+  background: #223B32;
+  color: #F4F0E4;
+}
+.photo-thumb-btn.active-star {
+  color: #E3B23C;
+  font-weight: 800;
+}
+.photo-thumb-btn.danger-btn:hover {
+  color: #D62828;
+}
+.photo-helper-note {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #9DB5AA;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Detail Modal Multi-Photo Strip */
+.detail-photo-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-top: 8px;
+  padding-bottom: 2px;
+}
+.detail-photo-thumb {
+  width: 68px;
+  height: 50px;
+  border-radius: 6px;
+  border: 2px solid #2E4A40;
+  overflow: hidden;
+  padding: 0;
+  background: #0F1F1A;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.detail-photo-thumb.active {
+  border-color: #E3B23C;
+}
+.detail-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Settings & Storage Modal */
+.settings-modal-body {
+  padding: 1.15rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+}
+.storage-stats-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.storage-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.storage-metric-pill {
+  background: #0F1F1A;
+  border: 1px solid #2E4A40;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.storage-metric-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #9DB5AA;
+  letter-spacing: 0.06em;
+}
+.storage-metric-pill strong {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #F4F0E4;
+}
+.storage-persist-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #E3B23C;
+  letter-spacing: 0.05em;
+}
+.storage-footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.storage-quota-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #9DB5AA;
+}
+.settings-backup-desc {
+  font-size: 12.5px;
+  color: #F4F0E4;
+  line-height: 1.45;
+  margin: 0;
+}
+.settings-backup-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.settings-privacy-row {
+  text-align: center;
+  padding-top: 6px;
+  border-top: 1px solid #2E4A40;
+}
+.settings-privacy-link {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #9DB5AA;
+  text-decoration: none;
+  letter-spacing: 0.08em;
+}
+.settings-privacy-link:hover {
+  color: #E3B23C;
+}
+
+/* Import Preview Modal */
+.import-preview-summary {
+  background: #0F1F1A;
+  border: 1.5px solid #2E4A40;
+  border-left: 4px solid #E3B23C;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #F4F0E4;
+  line-height: 1.55;
+}
+.import-mode-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.import-mode-card {
+  background: #172B24;
+  border: 1.5px solid #2E4A40;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.import-mode-card.import-mode-danger {
+  border-color: rgba(214, 40, 40, 0.55);
+}
+.import-mode-card h4 {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 13.5px;
+  color: #E3B23C;
+  margin: 0;
+}
+.import-mode-card.import-mode-danger h4 {
+  color: #F4F0E4;
+}
+.import-mode-card p {
+  font-size: 12.5px;
+  color: #9DB5AA;
+  margin: 0;
+  line-height: 1.45;
+}
+@media (max-width: 520px) {
+  .storage-metrics-row {
+    grid-template-columns: 1fr;
+  }
 }

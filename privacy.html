@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy — mymodelkit</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <title>Informativa Privacy — mymodelkit</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <meta name="theme-color" content="#0F1F1A">
   <style>
@@ -16,11 +14,9 @@
       --surface-dark: #11231D;
       --border: #2E4A40;
       --accent: #E3B23C;
-      --accent-blue: #D62828;
-      --accent-soft: rgba(227, 178, 60, 0.16);
+      --accent-red: #D62828;
       --text: #F4F0E4;
       --muted: #9DB5AA;
-      --ok: #E3B23C;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -40,7 +36,7 @@
       border: 3px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 6px 6px 0 #0B1222;
+      box-shadow: 6px 6px 0 #07100D;
     }
     .top-strip {
       display: flex;
@@ -51,11 +47,11 @@
       padding: 12px 22px;
       background: var(--surface-dark);
       border-bottom: 6px solid var(--accent);
-      box-shadow: inset 0 -3px 0 var(--accent-blue);
+      box-shadow: inset 0 -3px 0 var(--accent-red);
       font-family: 'Space Mono', monospace;
       font-size: 10.5px;
       letter-spacing: 0.08em;
-      color: #F4F0E4;
+      color: var(--text);
       text-transform: uppercase;
     }
     .back-link {
@@ -80,7 +76,7 @@
       padding: 28px 26px 32px;
     }
     h1 {
-      font-family: 'Arial Black', 'Archivo Black', Arial, sans-serif;
+      font-family: 'Archivo Black', 'Arial Black', Arial, sans-serif;
       font-style: italic;
       font-weight: 900;
       font-size: clamp(22px, 4vw, 30px);
@@ -94,10 +90,10 @@
       color: var(--muted);
       margin-bottom: 24px;
       padding-bottom: 14px;
-      border-bottom: 2px solid rgba(244, 240, 228, 0.35);
+      border-bottom: 2px solid var(--border);
     }
     h2 {
-      font-family: 'Arial Black', 'Archivo Black', Arial, sans-serif;
+      font-family: 'Archivo Black', 'Arial Black', Arial, sans-serif;
       font-style: italic;
       font-size: 14px;
       letter-spacing: 0.02em;
@@ -115,6 +111,15 @@
       margin-bottom: 12px;
     }
     li { margin-bottom: 6px; }
+    code {
+      font-family: 'Space Mono', monospace;
+      font-size: 12.5px;
+      background: var(--surface-dark);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      color: var(--accent);
+    }
     .highlight-box {
       background: var(--surface-dark);
       border: 2px solid var(--border);
@@ -123,14 +128,11 @@
       padding: 14px 16px;
       margin: 14px 0;
     }
-    .highlight-box strong { color: #E3B23C; }
-    a.email-link {
-      color: var(--ok);
-      font-family: 'Space Mono', monospace;
-      font-weight: 700;
-      text-decoration: none;
+    .highlight-box.warning-box {
+      border-left-color: var(--accent-red);
     }
-    a.email-link:hover { text-decoration: underline; }
+    .highlight-box strong { color: var(--accent); }
+    .highlight-box.warning-box strong { color: #F4F0E4; }
     .footer {
       padding: 14px 26px;
       background: var(--surface-dark);
@@ -153,74 +155,63 @@
 <body>
   <main class="container">
     <div class="top-strip">
-      <span>MYMODELKIT // PRIVACY POLICY</span>
+      <span>MYMODELKIT // INFORMATIVA PRIVACY</span>
       <a href="index.html" class="back-link">← TORNA ALL'APP</a>
     </div>
 
     <div class="content">
-      <h1>PRIVACY POLICY</h1>
-      <p class="subtitle">Applicazione: <strong>mymodelkit</strong> · Ultimo aggiornamento: 21 Novembre 2026</p>
+      <h1>PRIVACY &amp; DATI LOCALI</h1>
+      <p class="subtitle">Applicazione: <strong>mymodelkit</strong> (Solo Locale / Offline) · Aggiornamento: 8 Dicembre 2026</p>
 
-      <p>
-        La presente informativa descrive in modo chiaro e trasparente come l'applicazione web e Android
-        <strong>mymodelkit</strong> raccoglie, utilizza e protegge i dati personali degli utenti
-        e dei partecipanti al programma di test chiuso su Google Play Store, ai sensi del Regolamento (UE) 2016/679 (GDPR).
-      </p>
-
-      <h2>1. Titolare del Trattamento e Contatti</h2>
-      <p>
-        Il titolare del trattamento dei dati è lo sviluppatore di <strong>mymodelkit</strong>,
-        contattabile in qualsiasi momento all'indirizzo email:
-        <a href="mailto:kenfalco170@gmail.com" class="email-link">kenfalco170@gmail.com</a>.
-      </p>
-
-      <h2>2. Quali Dati Vengono Raccolti</h2>
-      <p>Per consentire il funzionamento dell'archivio personale e la sincronizzazione tra dispositivi, l'app raccoglie esclusivamente:</p>
-      <ul>
-        <li><strong>Dati di autenticazione e profilo:</strong> indirizzo email, nome/nickname scelto dall'utente (o fornito tramite accesso con Google), identificativo univoco account (UID), data di registrazione e data dell'ultimo accesso, gestiti tramite <strong>Google Firebase Authentication</strong>.</li>
-        <li><strong>Dati dell'inventario modellini:</strong> elenco dei kit statici, stati di avanzamento (<em>In Possesso</em>, <em>Costruito</em>, <em>In Costruzione</em>, <em>Wishlist</em>, ecc.), note personali, collocazione e prezzi/valutazioni inseriti dall'utente.</li>
-        <li><strong>Archiviazione locale e cloud:</strong> i dati dell'inventario vengono salvati in locale sul dispositivo tramite <strong>IndexedDB</strong> (e <code>localStorage</code> per preferenze tecniche) e sincronizzati nel database cloud privato dell'utente su <strong>Google Cloud Firestore</strong>.</li>
-      </ul>
-
-      <h2>3. Finalità del Trattamento</h2>
       <div class="highlight-box">
         <p style="margin-bottom:0;">
-          <strong>Nessuna pubblicità e nessuna vendita di dati:</strong> i tuoi dati sono utilizzati
-          <strong>esclusivamente</strong> per far funzionare il tuo inventario personale di modellismo statico,
-          garantire l'accesso autenticato e sincronizzare la collezione tra i tuoi dispositivi (PC e smartphone Android).
-          L'app <strong>non</strong> mostra annunci pubblicitari, <strong>non</strong> esegue profilazione commerciale
-          e <strong>non</strong> vende né cede i dati a terzi.
+          <strong>100% sul tuo dispositivo:</strong> <em>mymodelkit</em> funziona interamente in locale,
+          senza account, senza server remoti, senza sincronizzazione cloud e senza alcun tracciamento.
+          I tuoi dati e le tue foto non lasciano mai il tuo dispositivo.
         </p>
       </div>
 
-      <h2>4. Sicurezza e Servizi Terzi Utilizzati</h2>
+      <h2>1. Dove vengono salvati i tuoi dati</h2>
       <p>
-        L'infrastruttura di autenticazione e sincronizzazione cloud è fornita da <strong>Google Firebase</strong>
-        (Firebase Authentication e Cloud Firestore). Ogni utente accede esclusivamente alla propria area dati
-        isolata (<code>users/{uid}</code>), protetta da regole di sicurezza lato server e trasmissioni cifrate HTTPS/TLS.
+        Tutte le informazioni del tuo inventario (modellini, stati, percentuali WIP, prezzi, note e foto scattate o caricate)
+        sono archiviate esclusivamente nella memoria locale del tuo browser tramite <strong>IndexedDB</strong>
+        (e <code>localStorage</code> per piccole preferenze tecniche come la data dell'ultimo backup).
       </p>
-
-      <h2>5. Gestione dei Dati, Export Backup e Cancellazione Account</h2>
-      <p>In qualunque momento puoi esercitare il pieno controllo sui tuoi dati:</p>
       <ul>
-        <li><strong>Esportazione Backup:</strong> direttamente dall'app tramite il pulsante <em>💾 SALVA BACKUP</em> puoi scaricare una copia completa in formato JSON del tuo inventario.</li>
-        <li><strong>Disconnessione:</strong> dal menu account (in alto a destra) puoi disconnetterti in qualsiasi momento (<em>🚪 DISCONNETTI ACCOUNT</em>).</li>
-        <li><strong>Cancellazione definitiva dell'account e dei dati:</strong> per richiedere l'eliminazione completa del tuo account Firebase e di tutti i dati associati nel database cloud (profilo e inventario), invia un'email a
-          <a href="mailto:kenfalco170@gmail.com?subject=Richiesta%20cancellazione%20account%20mymodelkit" class="email-link">kenfalco170@gmail.com</a>
-          indicando l'indirizzo email usato per la registrazione. La richiesta viene evasa entro <strong>7 giorni lavorativi</strong>. Puoi inoltre eliminare i dati locali in qualsiasi momento cancellando i dati dell'app/browser dal tuo dispositivo.
-        </li>
+        <li><strong>Nessun invio a terzi:</strong> l'app non contatta server esterni, non utilizza cookie di profilazione, non include analytics né pubblicità e carica persino i font direttamente dai file locali.</li>
+        <li><strong>Rimozione automatica EXIF/GPS dalle foto:</strong> quando aggiungi una foto da fotocamera o galleria, l'app la ridimensiona localmente sul dispositivo (max 1200 px) e rimuove automaticamente i metadati EXIF e la posizione GPS prima di salvarla.</li>
+        <li><strong>Archiviazione persistente:</strong> l'app richiede al browser lo storage persistente (<code>navigator.storage.persist()</code>) per proteggere i tuoi dati dalla pulizia automatica della cache, e mostra lo spazio utilizzato nella finestra <em>⚙️ Impostazioni &amp; Dati</em>.</li>
       </ul>
 
-      <h2>6. Minori e Aggiornamenti</h2>
+      <h2>2. Come fare il backup e trasferire i dati</h2>
       <p>
-        L'applicazione è rivolta a un pubblico di appassionati di modellismo statico e non è destinata intenzionalmente
-        a minori di 13 anni. Eventuali aggiornamenti futuri a questa Privacy Policy saranno pubblicati su questa stessa pagina
-        con la relativa data di revisione.
+        Poiché non esiste alcun cloud, il backup è interamente sotto il tuo controllo:
+      </p>
+      <ul>
+        <li><strong>Salva backup (.ZIP):</strong> premi <em>💾 SALVA BACKUP</em> (dalla barra dei comandi o da <em>⚙️ Impostazioni &amp; Dati</em>) per creare un unico file <code>mymodelkit-backup-AAAA-MM-GG.zip</code> contenente il database JSON e tutte le tue foto. Su smartphone puoi salvarlo o condividerlo direttamente su Google Drive, file manager o via email.</li>
+        <li><strong>Importa backup:</strong> premi <em>📂 IMPORTA</em> e seleziona il file <code>.zip</code> (o un precedente <code>.json</code>). Prima di scrivere i dati vedrai l'anteprima del numero di kit e foto e potrai scegliere tra <strong>Unisci</strong> (mantiene i tuoi dati esistenti) o <strong>Sostituisci</strong> (ripristino integrale). Lo stesso file funziona in modo identico su PC e Android.</li>
+      </ul>
+
+      <h2>3. Cosa succede se cancelli i dati del browser</h2>
+      <div class="highlight-box warning-box">
+        <p style="margin-bottom:0;">
+          <strong>Attenzione:</strong> se cancelli i "dati dei siti / archiviazione locale" dalle impostazioni del browser,
+          se disinstalli l'app PWA o se cambi dispositivo senza aver esportato prima un backup <code>.zip</code>,
+          <strong>i tuoi dati e le tue foto locali andranno persi definitivamente</strong> e nessuno potrà recuperarli per te.
+          Ti consigliamo di salvare periodicamente un backup quando appare il promemoria discreto in alto.
+        </p>
+      </div>
+
+      <h2>4. Collegamenti esterni opzionali</h2>
+      <p>
+        All'interno dell'app sono presenti esclusivamente collegamenti statici opzionali verso PayPal per chi desidera
+        supportare volontariamente il progetto. Nessuna chiamata viene effettuata in background: i link si aprono solo
+        se cliccati esplicitamente dall'utente.
       </p>
     </div>
 
     <div class="footer">
-      <span>MYMODELKIT &copy; 2026</span>
+      <span>MYMODELKIT &copy; 2026 — OFFLINE FIRST</span>
       <a href="index.html" class="back-link">← TORNA ALL'INVENTARIO</a>
     </div>
   </main>

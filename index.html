@@ -4,11 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
-  <!-- Google Fonts: Archivo Black, Inter, Space Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=25">
+  <!-- Local bundled fonts (100% offline, no external CDN) -->
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css?v=26">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -18,18 +16,29 @@
 </head>
 <body class="">
   <!-- Sticky Top Utility Bar (sempre visibile durante lo scorrimento) -->
-  <nav class="sticky-top-bar" aria-label="Barra account e stato">
+  <nav class="sticky-top-bar" aria-label="Barra impostazioni e stato">
     <div class="strip-left">
       <span class="vfd-indicator active-dot"></span>
-      <span class="telemetry-label">MYMODELKIT // ARCHIVIO KIT</span>
+      <span class="telemetry-label">MYMODELKIT // ARCHIVIO LOCALE</span>
       <span class="vfd-divider">|</span>
       <span class="telemetry-sub" id="clockTelemetry">TIME: --:--:--</span>
     </div>
     <div class="strip-right">
-      <button type="button" class="header-guide-btn" id="btnHeaderGuide" title="Apri Guida all'uso e Regolamento" aria-haspopup="dialog" aria-controls="guideModalBackdrop">❓ GUIDA</button>
-      <button type="button" class="user-account-sticky-btn" id="btnHeaderUsers" title="Gestisci account e visualizza Investment &amp; Value">👤 UTENTI / LOGIN</button>
+      <button type="button" class="header-guide-btn" id="btnHeaderGuide" title="Apri Guida all'uso" aria-haspopup="dialog" aria-controls="guideModalBackdrop">❓ GUIDA</button>
+      <button type="button" class="user-account-sticky-btn" id="btnHeaderSettings" title="Impostazioni, statistiche, spazio usato e backup">⚙️ IMPOSTAZIONI &amp; DATI</button>
     </div>
   </nav>
+
+  <!-- Promemoria Backup Discreto -->
+  <div class="backup-reminder-banner" id="backupReminderBanner" style="display: none;" role="status">
+    <div class="backup-reminder-inner">
+      <span class="backup-reminder-text" id="backupReminderText">💾 Consigliato un backup locale dei tuoi dati e foto.</span>
+      <div class="backup-reminder-actions">
+        <button type="button" class="backup-reminder-btn-save" id="btnReminderSaveBackup">💾 SALVA BACKUP</button>
+        <button type="button" class="backup-reminder-btn-dismiss" id="btnReminderDismiss" title="Ricordamelo più tardi">✕ Più tardi</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Cockpit Application Frame -->
   <div class="cockpit-chassis" id="top">
@@ -55,7 +64,7 @@
       <div class="control-deck-frame">
         <div class="deck-title-strip">
           <span>// FLIGHT_DECK_CONTROLS // FILTER MATRIX &amp; TELEMETRY QUERY</span>
-          <span class="deck-decor">AUX-CHANNEL-B</span>
+          <span class="deck-decor">LOCAL-ONLY // OFFLINE</span>
         </div>
 
         <div class="deck-controls-compact">
@@ -165,14 +174,14 @@
         <!-- Action Buttons Bar -->
         <div class="deck-sub-bar">
           <div class="action-buttons-group" style="width:100%; justify-content:flex-end;">
-            <button class="arcade-action-btn" id="btnExportJson" title="Esporta file di salvataggio JSON">
+            <button type="button" class="arcade-action-btn" id="btnExportJson" title="Esporta backup completo in formato ZIP (database + foto)">
               <span class="btn-icon">💾</span> SALVA BACKUP
             </button>
-            <label class="arcade-action-btn file-upload-label" title="Carica file di salvataggio JSON">
+            <label class="arcade-action-btn file-upload-label" title="Importa backup (.zip o .json) con anteprima e scelta Unisci/Sostituisci">
               <span class="btn-icon">📂</span> IMPORTA
-              <input type="file" id="importJsonInput" accept=".json" style="display:none">
+              <input type="file" id="importJsonInput" accept=".zip,.json,application/zip,application/json" style="display:none">
             </label>
-            <button class="arcade-turbo-btn admin-only" id="btnHeaderNewModel">
+            <button type="button" class="arcade-turbo-btn" id="btnHeaderNewModel">
               <span class="turbo-led"></span>
               + AGGIUNGI MODELLO
             </button>
@@ -215,10 +224,10 @@
         <div class="empty-content">
           <div class="empty-icon">🛸</div>
           <h3 class="empty-title">NESSUN MODELLINO TROVATO IN QUESTO SETTORE</h3>
-          <p class="empty-desc">Nessun kit corrisponde ai parametri di ricerca o ai filtri attuali. Modifica i parametri oppure registra un nuovo modellino nella flotta.</p>
+          <p class="empty-desc">Nessun kit corrisponde ai parametri di ricerca o ai filtri attuali. Modifica i parametri oppure registra un nuovo modellino nel tuo archivio locale.</p>
           <div class="empty-actions">
-            <button class="arcade-turbo-btn admin-only" id="btnEmptyAddNew">+ REGISTRA PRIMO MODELLO</button>
-            <button class="arcade-action-btn admin-only" id="btnEmptyLoadSeeds">CARICA MODELLI ESEMPIO</button>
+            <button type="button" class="arcade-turbo-btn" id="btnEmptyAddNew">+ REGISTRA PRIMO MODELLO</button>
+            <button type="button" class="arcade-action-btn" id="btnEmptyLoadSeeds">CARICA CATALOGO PRECARICATO</button>
           </div>
         </div>
       </div>
@@ -231,7 +240,7 @@
         <span class="cluster-divider">/</span>
         <span class="cluster-item">STORAGE: <strong id="storageTypeDisplay">INDEXED_DB</strong></span>
         <span class="cluster-divider">/</span>
-        <span class="cluster-item">AUTO-SAVE: <strong class="glow-text-cyan">ATTIVO</strong></span>
+        <span class="cluster-item">MODALITÀ: <strong class="glow-text-cyan">SOLO LOCALE</strong></span>
       </div>
       <div class="footer-cluster-center">
         <span class="vintage-footer-stripe" aria-hidden="true"></span>
@@ -239,7 +248,7 @@
       <div class="footer-cluster-right">
         <span class="cluster-item">MYMODELKIT &copy; 2026</span>
         <span class="cluster-divider">/</span>
-        <a href="privacy.html" target="_blank" rel="noopener" class="footer-up-btn">🔒 PRIVACY POLICY</a>
+        <a href="privacy.html" class="footer-up-btn">🔒 PRIVACY</a>
         <span class="cluster-divider">/</span>
         <a href="#top" class="footer-up-btn" id="btnScrollTop">▲ TOP</a>
       </div>
@@ -249,23 +258,23 @@
   <!-- Modal: Inserimento / Modifica Modellino (Cockpit Binnacle Form) -->
   <div class="modal-backdrop" id="modelModalBackdrop" style="display: none;">
     <div class="modal-console-window">
-      
+
       <div class="modal-window-header">
         <div class="modal-title-box">
           <span class="modal-tag">// DATA_ENTRY.EXE</span>
           <h3 id="modalWindowTitle">REGISTRAZIONE NUOVO MODELLINO</h3>
         </div>
-        <button class="modal-close-btn" id="btnModalClose">&times;</button>
+        <button type="button" class="modal-close-btn" id="btnModalClose">&times;</button>
       </div>
 
       <form id="modelForm" class="modal-form" autocomplete="off">
         <input type="hidden" id="formModelId">
 
         <div class="form-grid-layout">
-          
+
           <!-- Colonna Sinistra: Specifiche Generali -->
           <div class="form-column">
-            
+
             <div class="form-group">
               <label for="formName" class="form-label">NOME SOGGETTO / MODELLO *</label>
               <div class="input-well">
@@ -371,7 +380,7 @@
               </div>
             </div>
 
-            <!-- Sezione Avanzamento WIP (visibile/interattiva) -->
+            <!-- Sezione Avanzamento WIP -->
             <div class="wip-calibration-box">
               <div class="wip-cal-header">
                 <span class="cal-title">CALIBRAZIONE PROGRESSO WIP</span>
@@ -403,23 +412,25 @@
 
           </div>
 
-          <!-- Colonna Destra: Foto, Colori, Note e Valutazione Economica -->
+          <!-- Colonna Destra: Foto Proprie, Colori, Note e Valutazione Economica -->
           <div class="form-column">
-            
-            <!-- Foto del Modello presente sulla lista (Gestione riservata all'Admin) -->
+
+            <!-- Gestione Foto Proprie (Multi-foto locale) -->
             <div class="form-group">
-              <label class="form-label">IMMAGINE / FOTO DEL MODELLO (SOLO ADMIN)</label>
-              <div class="photo-upload-binnacle" id="photoDropArea" style="border-style:solid;">
-                <div class="photo-preview-well" id="photoPreviewContainer" style="background:#ffffff; padding:6px;">
-                  <img id="formPhotoPreview" src="" alt="Foto del Modello" style="display: block; width: 100%; height: 100%; object-fit: contain;">
+              <label class="form-label">LE TUE FOTO DEL MODELLO (LOCALE)</label>
+              <div class="photo-upload-binnacle" id="photoDropArea">
+                <div class="photo-preview-well" id="photoPreviewContainer">
+                  <img id="formPhotoPreview" src="" alt="Anteprima foto del modello">
                 </div>
-                <div class="admin-only" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; width:100%;">
-                  <button type="button" class="arcade-turbo-btn" id="btnCameraPhoto" style="flex:1; justify-content:center; padding:6px 10px; font-size:10px;">📷 SCATTA FOTO</button>
-                  <button type="button" class="arcade-action-btn" id="btnChoosePhoto" style="flex:1; justify-content:center; padding:6px 10px; font-size:10px;">📁 GALLERIA</button>
-                  <button type="button" class="arcade-action-btn card-btn-danger" id="btnRemovePhoto" style="display:none; padding:6px 10px; font-size:10px;">✕</button>
+                <div class="photo-actions-row">
+                  <button type="button" class="arcade-turbo-btn photo-action-btn" id="btnCameraPhoto">📷 SCATTA FOTO</button>
+                  <button type="button" class="arcade-action-btn photo-action-btn" id="btnChoosePhoto">🖼️ GALLERIA</button>
                   <input type="file" id="formPhotoCamera" accept="image/*" capture="environment" style="display:none;">
-                  <input type="file" id="formPhotoFile" accept="image/*" style="display:none;">
+                  <input type="file" id="formPhotoFile" accept="image/*" multiple style="display:none;">
+                  <input type="file" id="formPhotoReplaceFile" accept="image/*" style="display:none;">
                 </div>
+                <div class="photo-gallery-strip" id="formPhotosStrip"></div>
+                <p class="photo-helper-note">Max 1200px, compressione automatica, metadati EXIF/GPS rimossi. Scegli la foto principale con ⭐.</p>
               </div>
             </div>
 
@@ -500,7 +511,7 @@
 
         <div class="modal-footer-actions">
           <button type="button" class="arcade-action-btn" id="btnCancelModal">ANNULLA</button>
-          <button type="button" class="arcade-action-btn card-btn-danger admin-only" id="btnDeleteInEditModal" style="display: none !important;">🗑️ ELIMINA</button>
+          <button type="button" class="arcade-action-btn card-btn-danger" id="btnDeleteInEditModal" style="display: none;">🗑️ ELIMINA</button>
           <button type="submit" class="arcade-turbo-btn">
             <span class="turbo-led"></span>
             SALVA MODELLINO
@@ -518,7 +529,7 @@
           <span class="modal-tag">// TELEMETRY_INSPECTOR.01</span>
           <h3 id="detailHeaderTitle">SCHEDA DETTAGLIO MODELLINO</h3>
         </div>
-        <button class="modal-close-btn" id="btnDetailClose">&times;</button>
+        <button type="button" class="modal-close-btn" id="btnDetailClose">&times;</button>
       </div>
       <div class="detail-body-content" id="detailContentContainer">
         <!-- Rendered dynamically -->
@@ -526,184 +537,25 @@
     </div>
   </div>
 
-  <!-- Modal: Importa Scatola Originale da Siti Conosciuti -->
-  <div class="modal-backdrop" id="boxartModalBackdrop" style="display: none;">
-    <div class="modal-console-window boxart-modal-window">
+  <!-- Modal: Impostazioni, Statistiche, Spazio Usato e Backup Locale -->
+  <div class="modal-backdrop" id="settingsModalBackdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-console-window" style="max-width: 600px;">
       <div class="modal-window-header">
         <div class="modal-title-box">
-          <span class="modal-tag">// BOXART_IMPORT_STUDIO.01</span>
-          <h3 id="boxartModalTitle">IMPORTA SCATOLA ORIGINALE</h3>
+          <span class="modal-tag">// LOCAL_STORAGE_CONTROL.01</span>
+          <h3 id="settingsModalTitle">IMPOSTAZIONI &amp; ARCHIVIO LOCALE</h3>
         </div>
-        <button class="modal-close-btn" id="btnBoxartClose">&times;</button>
+        <button type="button" class="modal-close-btn" id="btnSettingsModalClose">&times;</button>
       </div>
 
-      <div class="boxart-modal-body">
-        <!-- Anteprima Corrente -->
-        <div class="boxart-preview-panel">
-          <div class="boxart-preview-container">
-            <img id="boxartPreviewImg" src="" alt="Anteprima Scatola">
-            <span class="boxart-preview-badge" id="boxartPreviewBadge">📦 SCATOLA ATTUALE</span>
-          </div>
-          <div class="boxart-preview-info">
-            <div id="boxartPreviewKitCode" class="boxart-preview-kitcode">Tamiya 20021</div>
-            <div id="boxartPreviewName" class="boxart-preview-name">Benetton Ford B188 (1988)</div>
-            <p class="boxart-preview-hint">Per certificare a colpo d'occhio che si tratti del modellino interamente da costruire (e non già montato), usa esclusivamente la foto o la grafica della confezione ufficiale con logo Tamiya.</p>
-          </div>
-        </div>
-
-        <!-- Sezione 1: Siti Conosciuti di Modellismo -->
-        <div class="boxart-section">
-          <div class="boxart-section-header">
-            <span class="boxart-section-num">01</span>
-            <h4>CERCA SUI SITI CONOSCIUTI DI MODELLISMO</h4>
-            <span class="boxart-section-desc">Clicca su un sito per aprire la ricerca per codice kit esatto in una nuova scheda:</span>
-          </div>
-          <div class="boxart-sites-grid">
-            <a class="boxart-site-btn site-kingkit" id="boxartLinkKingkit" target="_blank" rel="noopener">
-              <span class="site-icon">🇬🇧</span>
-              <div class="site-info">
-                <strong>KingKit (UK)</strong>
-                <small>Specializzato in scatole vintage e foto reali</small>
-              </div>
-              <span class="site-arrow">↗</span>
-            </a>
-            <a class="boxart-site-btn site-scalemates" id="boxartLinkScalemates" target="_blank" rel="noopener">
-              <span class="site-icon">🔍</span>
-              <div class="site-info">
-                <strong>Scalemates</strong>
-                <small>Database globale kit con foto scatole storiche</small>
-              </div>
-              <span class="site-arrow">↗</span>
-            </a>
-            <a class="boxart-site-btn site-plazajapan" id="boxartLinkPlazajapan" target="_blank" rel="noopener">
-              <span class="site-icon">🇯🇵</span>
-              <div class="site-info">
-                <strong>PlazaJapan</strong>
-                <small>Catalogo packaging ufficiale Tamiya Giappone</small>
-              </div>
-              <span class="site-arrow">↗</span>
-            </a>
-            <a class="boxart-site-btn site-bandai" id="boxartLinkBandai" target="_blank" rel="noopener">
-              <span class="site-icon">🤖</span>
-              <div class="site-info">
-                <strong>Bandai Hobby Site</strong>
-                <small>Catalogo ufficiale Bandai Gunpla MG / RG / HG</small>
-              </div>
-              <span class="site-arrow">↗</span>
-            </a>
-            <a class="boxart-site-btn site-hlj" id="boxartLinkHlj" target="_blank" rel="noopener">
-              <span class="site-icon">🗾</span>
-              <div class="site-info">
-                <strong>HobbyLink Japan (HLJ)</strong>
-                <small>Archivio kit giapponesi con codici prodotto e box art</small>
-              </div>
-              <span class="site-arrow">↗</span>
-            </a>
-            <a class="boxart-site-btn site-ebay" id="boxartLinkEbay" target="_blank" rel="noopener">
-              <span class="site-icon">🛒</span>
-              <div class="site-info">
-                <strong>eBay</strong>
-                <small>Verifica foto scatole intere da montare in vendita</small>
-              </div>
-              <span class="site-arrow">↗</span>
-            </a>
-            <a class="boxart-site-btn site-vinted" id="boxartLinkVinted" target="_blank" rel="noopener">
-              <span class="site-icon">🏷️</span>
-              <div class="site-info">
-                <strong>Vinted</strong>
-                <small>Cerca annunci di kit nuovi nella confezione</small>
-              </div>
-              <span class="site-arrow">↗</span>
-            </a>
-            <a class="boxart-site-btn site-google" id="boxartLinkGoogle" target="_blank" rel="noopener">
-              <span class="site-icon">🖼️</span>
-              <div class="site-info">
-                <strong>Google Immagini</strong>
-                <small>Cerca foto packaging "box art packaging"</small>
-              </div>
-              <span class="site-arrow">↗</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Sezione 2: Incolla URL Immagine Scatola -->
-        <div class="boxart-section">
-          <div class="boxart-section-header">
-            <span class="boxart-section-num">02</span>
-            <h4>INCOLLA L'INDIRIZZO (URL) DELLA SCATOLA TROVATA</h4>
-            <span class="boxart-section-desc">Copia l'indirizzo dell'immagine dal sito e incollalo qui per salvarlo nel modellino:</span>
-          </div>
-          <div class="boxart-url-row">
-            <input type="url" id="boxartUrlInput" class="cockpit-input" placeholder="https://... (es. indirizzo immagine da KingKit, Scalemates, PlazaJapan, ecc.)">
-            <button type="button" class="arcade-turbo-btn" id="btnBoxartApplyUrl">💾 SALVA SCATOLA</button>
-          </div>
-        </div>
-
-        <!-- Sezione 3: Scatta o Carica Foto Scatola (Solo Admin) -->
-        <div class="boxart-section">
-          <div class="boxart-section-header">
-            <span class="boxart-section-num">03</span>
-            <h4>SCATTA O CARICA FOTO DELLA SCATOLA (SOLO ADMIN)</h4>
-            <span class="boxart-section-desc">Compressione automatica ottimizzata (max 1000px WebP/JPEG):</span>
-          </div>
-          <div class="boxart-upload-row" style="display:flex; gap:10px; flex-wrap:wrap;">
-            <label class="boxart-upload-label" for="boxartCameraInput" style="flex:1; min-width:180px; border-color:#F59E0B;">
-              <span class="upload-icon">📸</span>
-              <span>SCATTA FOTO CON FOTOCAMERA</span>
-              <small>Apre la fotocamera posteriore del telefono</small>
-            </label>
-            <input type="file" id="boxartCameraInput" accept="image/*" capture="environment" style="display:none;">
-            <label class="boxart-upload-label" for="boxartFileInput" style="flex:1; min-width:180px;">
-              <span class="upload-icon">📁</span>
-              <span>CARICA DA GALLERIA / PC</span>
-              <small>Supporta JPG, PNG, WebP (max 1000px)</small>
-            </label>
-            <input type="file" id="boxartFileInput" accept="image/*" style="display:none;">
-          </div>
-        </div>
-
-        <!-- Sezione 4: Azioni Rapide (SVG Tamiya & Reset) -->
-        <div class="boxart-section boxart-actions-section">
-          <div class="boxart-actions-grid">
-            <button type="button" class="arcade-action-btn" id="btnBoxartRestoreSvg" title="Usa la grafica packaging ufficiale Tamiya">
-              🎨 RIPRISTINA SCATOLA UFFICIALE TAMIYA (SVG CON LOGO)
-            </button>
-            <button type="button" class="arcade-action-btn card-btn-danger" id="btnBoxartResetDefault" title="Rimuovi foto personalizzata">
-              ↺ RIPRISTINA PREDEFINITO DI CATALOGO
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-footer-actions">
-        <button type="button" class="arcade-turbo-btn" id="btnBoxartDone">✓ CHIUDI</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Gestione Utenti & Autenticazione Cloud (Multi-Utente Test) -->
-  <div class="modal-backdrop" id="authModalBackdrop" style="display: none;">
-    <div class="modal-console-window" style="max-width: 580px;">
-      <div class="modal-window-header">
-        <div class="modal-title-box">
-          <span class="modal-tag">// MULTI_USER_AUTH_SYSTEM.02</span>
-          <h3>ACCESSO &amp; REGISTRAZIONE ARCHIVIO PERSONALE</h3>
-        </div>
-        <button class="modal-close-btn" id="btnAuthModalClose">&times;</button>
-      </div>
-
-      <div style="padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
-        <div id="authStatusBanner" style="padding: 0.85rem 1rem; border-radius: 6px; background: #141C19; border: 1px solid #2E3F38; color: #E8EFEA; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.4;">
-          Stato: verifica sessione in corso...
-        </div>
-
-        <!-- Stampa Lista dei Desideri (in evidenza in alto per utenti loggati) -->
-        <button type="button" class="arcade-turbo-btn" id="btnPrintWishlist" style="display: none; width: 100%; justify-content: center; padding: 11px 16px; font-size: 12.5px; letter-spacing: 0.05em;">
+      <div class="settings-modal-body">
+        <!-- Stampa Lista dei Desideri (in evidenza in alto) -->
+        <button type="button" class="arcade-turbo-btn" id="btnPrintWishlist" style="width: 100%; justify-content: center; padding: 11px 16px; font-size: 12.5px; letter-spacing: 0.05em;">
           🖨️ STAMPA LISTA DEI DESIDERI
         </button>
 
-        <!-- Pannello Investment & Value (spostato nel menu Utente) -->
-        <div id="authValuationSection" class="gauge-pod-binnacle" style="margin: 0;">
+        <!-- Pannello Investment & Value -->
+        <div id="valuationSection" class="gauge-pod-binnacle" style="margin: 0;">
           <div class="binnacle-header-strip">
             <span class="strip-tag">// BOOST_VALUATION.03</span>
             <span class="strip-status">INVESTMENT &amp; VALUE</span>
@@ -744,138 +596,118 @@
           </div>
         </div>
 
-        <!-- Pannello Admin Riservato (visibile solo a kenfalco170@gmail.com) -->
-        <div id="adminUsersSection" class="gauge-pod-binnacle" style="display: none; margin: 0; border-color: rgba(245, 158, 11, 0.55);">
+        <!-- Pannello Archiviazione Locale & Spazio Usato -->
+        <div class="gauge-pod-binnacle storage-stats-card" style="margin: 0;">
           <div class="binnacle-header-strip">
-            <span class="strip-tag" id="adminUsersTitle">// ADMIN_TELEMETRY // UTENTI REGISTRATI (0/20)</span>
-            <button type="button" class="btn-micro" id="btnAdminRefreshUsers" style="padding: 2px 8px; font-size: 9px;">↻ AGGIORNA</button>
+            <span class="strip-tag">// INDEXED_DB_STORAGE</span>
+            <span class="storage-persist-badge" id="storagePersistBadge">VERIFICA...</span>
           </div>
-          <div id="adminUsersList" style="padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; font-family: var(--font-mono); font-size: 10.5px;">
-            <span style="color: #9BAEA6;">Caricamento elenco utenti...</span>
+          <div class="storage-stats-body">
+            <div class="storage-metrics-row">
+              <div class="storage-metric-pill">
+                <span class="storage-metric-label">KIT IN ARCHIVIO</span>
+                <strong id="storageModelsCount">0</strong>
+              </div>
+              <div class="storage-metric-pill">
+                <span class="storage-metric-label">FOTO SALVATE</span>
+                <strong id="storagePhotosCount">0</strong>
+              </div>
+              <div class="storage-metric-pill">
+                <span class="storage-metric-label">SPAZIO USATO</span>
+                <strong id="storageUsedText">--</strong>
+              </div>
+            </div>
+            <div class="boost-track" style="margin-top: 4px;">
+              <div class="boost-fill" id="storageQuotaBarFill" style="width: 0%;"></div>
+            </div>
+            <div class="storage-footer-row">
+              <span class="storage-quota-sub" id="storageQuotaSub">Quota browser: --</span>
+              <button type="button" class="btn-micro" id="btnRequestPersist" style="display: none;">🔒 ATTIVA PERSISTENZA</button>
+            </div>
           </div>
         </div>
 
-        <div id="authLogoutSection" style="display: none; flex-direction: column; gap: 0.75rem;">
-          <!-- Sezione Cambio Password (solo per account Email/Password) -->
-          <div id="authChangePasswordSection" style="display: none; flex-direction: column; gap: 0.65rem; background: #172B24; border: 1.5px solid #2E4A40; border-radius: 10px; padding: 12px 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span style="font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: #9DB5AA; letter-spacing: 0.08em;">// SICUREZZA ACCOUNT</span>
-              <button type="button" class="btn-micro" id="btnToggleChangePassword">🔑 CAMBIA PASSWORD</button>
-            </div>
-
-            <form id="authChangePasswordForm" style="display: none; flex-direction: column; gap: 0.65rem; padding-top: 6px; border-top: 1px solid #2E4A40;" autocomplete="off">
-              <div class="form-group">
-                <label for="authCurrentPassword" class="form-label">PASSWORD ATTUALE *</label>
-                <div class="input-well">
-                  <input type="password" id="authCurrentPassword" required placeholder="Inserisci password attuale" class="cockpit-input" autocomplete="current-password">
-                </div>
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="authNewPassword" class="form-label">NUOVA PASSWORD * (min. 6 car.)</label>
-                  <div class="input-well">
-                    <input type="password" id="authNewPassword" required minlength="6" placeholder="Nuova password" class="cockpit-input" autocomplete="new-password">
-                  </div>
-                </div>
-                <div class="form-group">
-                  <label for="authConfirmPassword" class="form-label">CONFERMA NUOVA PASSWORD *</label>
-                  <div class="input-well">
-                    <input type="password" id="authConfirmPassword" required minlength="6" placeholder="Ripeti nuova password" class="cockpit-input" autocomplete="new-password">
-                  </div>
-                </div>
-              </div>
-              <div id="changePasswordFeedback" style="display: none; padding: 8px 10px; border-radius: 6px; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.4;"></div>
-              <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
-                <button type="submit" class="arcade-turbo-btn" id="btnSaveNewPassword" style="flex: 1; justify-content: center;">
-                  ✓ SALVA NUOVA PASSWORD
-                </button>
-                <button type="button" class="btn-micro" id="btnSendResetEmail" title="Invia link di ripristino alla tua email">
-                  📧 RESET VIA EMAIL
-                </button>
-              </div>
-            </form>
+        <!-- Pannello Backup & Ripristino ZIP -->
+        <div class="gauge-pod-binnacle storage-stats-card" style="margin: 0;">
+          <div class="binnacle-header-strip">
+            <span class="strip-tag">// BACKUP_ZIP_ARCHIVE</span>
+            <span class="strip-status" id="lastBackupInfoText">NESSUN BACKUP</span>
           </div>
-
-          <div id="authGooglePwdNote" style="display: none; padding: 8px 12px; border-radius: 8px; background: #11231D; border: 1px solid #2E4A40; font-family: var(--font-mono); font-size: 10px; color: #9DB5AA;">
-            🌐 Accesso tramite Google: la password si gestisce direttamente dal tuo Account Google.
-          </div>
-
-          <button type="button" class="arcade-action-btn card-btn-danger" id="btnAuthLogout" style="width: 100%; justify-content: center;">
-            🚪 DISCONNETTI ACCOUNT
-          </button>
-        </div>
-
-        <!-- Form Registrazione / Login con Email e Password -->
-        <div id="authLoginSection" style="display: flex; flex-direction: column; gap: 0.85rem; background: #141C19; border: 1px solid #2E3F38; border-radius: 6px; padding: 1rem;">
-          <!-- Contatore Slot Beta Test -->
-          <div id="betaSlotBanner" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 4px; background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.35); font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: #FCD34D; letter-spacing: 0.06em;">
-            <span id="betaSlotText">SLOT BETA TEST: -- / 20 OCCUPATI</span>
-            <span id="betaSlotStatus" style="font-size: 9px; color: #6EE7B7;">VERIFICA...</span>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
-            <span style="font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: #F59E0B; letter-spacing: 0.08em;">ACCEDI O REGISTRATI CON EMAIL E PASSWORD</span>
-            <span style="font-family: var(--font-mono); font-size: 9px; color: #9BAEA6;">Archivio cloud privato per ogni utente</span>
-          </div>
-
-          <form id="authEmailForm" style="display: flex; flex-direction: column; gap: 0.7rem;" autocomplete="on">
-            <div class="form-group">
-              <label for="authNameInput" class="form-label">NOME / NICKNAME (SOLO PER REGISTRAZIONE)</label>
-              <div class="input-well">
-                <input type="text" id="authNameInput" placeholder="Es. Marco, Collezionista..." class="cockpit-input">
-              </div>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="authEmailInput" class="form-label">EMAIL *</label>
-                <div class="input-well">
-                  <input type="email" id="authEmailInput" required placeholder="tuo@email.it" class="cockpit-input" autocomplete="email">
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="authPasswordInput" class="form-label">PASSWORD * (min. 6 car.)</label>
-                <div class="input-well">
-                  <input type="password" id="authPasswordInput" required minlength="6" placeholder="••••••••" class="cockpit-input" autocomplete="current-password">
-                </div>
-              </div>
-            </div>
-            <div style="display: flex; gap: 0.6rem; margin-top: 0.25rem; flex-wrap: wrap;">
-              <button type="button" class="arcade-action-btn" id="btnAuthLoginSubmit" style="flex: 1; justify-content: center; border-color:#F59E0B; color:#F59E0B;">
-                🔑 ACCEDI
+          <div class="storage-stats-body">
+            <p class="settings-backup-desc">
+              Salva un unico file <strong>.zip</strong> con il database JSON e tutte le tue foto. Funziona in modo identico su PC e Android.
+            </p>
+            <div class="settings-backup-actions">
+              <button type="button" class="arcade-turbo-btn" id="btnSettingsExportZip" style="flex: 1; justify-content: center;">
+                💾 SALVA BACKUP (.ZIP)
               </button>
-              <button type="button" class="arcade-turbo-btn" id="btnAuthRegisterSubmit" style="flex: 1; justify-content: center;">
-                ➕ REGISTRA NUOVO ACCOUNT
+              <button type="button" class="arcade-action-btn" id="btnSettingsImportTrigger" style="flex: 1; justify-content: center;">
+                📂 IMPORTA BACKUP
               </button>
             </div>
-          </form>
-
-          <div style="display: flex; justify-content: center; border-top: 1px solid #283731; padding-top: 0.75rem;">
-            <button type="button" class="btn-micro" id="btnAuthGoogle" style="background:#1B2421; color:#FCD34D; border-color:#354A42; padding: 6px 14px;">
-              🌐 Oppure accedi con Google
-            </button>
           </div>
         </div>
 
-        <div style="text-align: center; padding-top: 4px; border-top: 1px solid #25332D;">
-          <a href="privacy.html" target="_blank" rel="noopener" style="font-family: var(--font-mono); font-size: 10px; color: #9BAEA6; text-decoration: none; letter-spacing: 0.08em;">
-            🔒 PRIVACY POLICY
+        <div class="settings-privacy-row">
+          <a href="privacy.html" class="settings-privacy-link">
+            🔒 INFORMATIVA PRIVACY &amp; DATI LOCALI
           </a>
         </div>
       </div>
 
-      <div class="modal-footer-actions" id="authModalFooter">
-        <button type="button" class="arcade-action-btn" id="btnAuthCloseFooter">CHIUDI</button>
+      <div class="modal-footer-actions">
+        <button type="button" class="arcade-action-btn" id="btnSettingsCloseFooter">CHIUDI</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Guida all'uso & Regolamento -->
+  <!-- Modal: Anteprima Importazione Backup (Unisci o Sostituisci) -->
+  <div class="modal-backdrop" id="importModalBackdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-console-window" style="max-width: 540px;">
+      <div class="modal-window-header">
+        <div class="modal-title-box">
+          <span class="modal-tag">// IMPORT_PREVIEW.ZIP</span>
+          <h3 id="importModalTitle">ANTEPRIMA IMPORTAZIONE BACKUP</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnImportModalClose">&times;</button>
+      </div>
+
+      <div class="settings-modal-body">
+        <div class="import-preview-summary" id="importPreviewSummary">
+          Analisi del file in corso...
+        </div>
+
+        <div class="import-mode-cards">
+          <div class="import-mode-card">
+            <h4>➕ UNISCI (CONSIGLIATO)</h4>
+            <p>Aggiunge i kit e le foto presenti nel backup senza sovrascrivere né perdere i modellini che hai già modificato localmente.</p>
+            <button type="button" class="arcade-turbo-btn" id="btnImportMerge" style="width: 100%; justify-content: center;">
+              ➕ UNISCI CON ARCHIVIO ATTUALE
+            </button>
+          </div>
+          <div class="import-mode-card import-mode-danger">
+            <h4>♻️ SOSTITUISCI TUTTO</h4>
+            <p>Cancella l'archivio locale attuale (kit e foto) e lo sostituisce interamente con il contenuto di questo backup.</p>
+            <button type="button" class="arcade-action-btn card-btn-danger" id="btnImportReplace" style="width: 100%; justify-content: center;">
+              ♻️ SOSTITUISCI ARCHIVIO LOCALE
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-actions">
+        <button type="button" class="arcade-action-btn" id="btnImportCancel">ANNULLA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Guida all'uso -->
   <div class="modal-backdrop" id="guideModalBackdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
     <div class="modal-console-window detail-console">
       <div class="modal-window-header">
         <div class="modal-title-box">
-          <span class="modal-tag">MYMODELKIT // MANUALE &amp; REGOLE</span>
-          <h3 id="guideModalTitle">GUIDA ALL'USO &amp; REGOLAMENTO</h3>
+          <span class="modal-tag">MYMODELKIT // MANUALE D'USO</span>
+          <h3 id="guideModalTitle">GUIDA ALL'USO</h3>
         </div>
         <button type="button" class="modal-close-btn" id="btnGuideClose" aria-label="Chiudi guida">&times;</button>
       </div>
@@ -885,57 +717,52 @@
         <section class="guide-card">
           <div class="guide-card-header">
             <span class="guide-card-icon" aria-hidden="true">📘</span>
-            <h4>1. Cos'è e come funziona</h4>
+            <h4>1. App 100% Locale &amp; Offline</h4>
           </div>
           <p class="guide-card-lead">
-            <strong>mymodelkit</strong> è il tuo scaffale digitale per catalogare i kit di modellismo statico (auto, moto, Formula 1, rally, aerei e mezzi militari nelle scale <strong>1:12, 1:20, 1:24, 1:32, 1:35, 1:48 e 1:72</strong>) e avere sempre in tasca la tua collezione senza rischiare doppioni.
+            <strong>mymodelkit</strong> è il tuo scaffale digitale per catalogare i kit di modellismo statico (auto, moto, Formula 1, rally, aerei e mezzi militari nelle scale <strong>1:12, 1:20, 1:24, 1:32, 1:35, 1:48 e 1:72</strong>) direttamente sul tuo dispositivo, senza account, senza server e utilizzabile anche senza connessione internet.
           </p>
           <ul class="guide-list">
-            <li><strong>Archivio personale sincronizzato:</strong> al primo accesso ottieni il tuo database privato nel cloud (con copia locale automatica sul dispositivo) già popolato con il catalogo di scatole originali e box art.</li>
-            <li><strong>Hangar &amp; Vetrina Modelli:</strong> usa i filtri in cima alla pagina (<em>Stato, Scala, Categoria, Ordina per, Ricerca e Marca Kit</em>) per trovare subito qualsiasi kit e clicca su <strong>Dettagli</strong> per aprire la scheda completa.</li>
-            <li><strong>Stato e valore sempre sotto controllo:</strong> dal menu Utente in alto a destra puoi consultare in tempo reale il riepilogo della collezione (kit per scala, spesa acquisto, valore stimato e avanzamento WIP).</li>
+            <li><strong>Catalogo testuale precaricato:</strong> al primo avvio trovi già pronti i riferimenti di centinaia di kit (marca, scala, codice, modello) con segnaposto in stile scatola vintage.</li>
+            <li><strong>Pieno controllo locale:</strong> puoi aggiungere nuovi kit, modificare qualsiasi scheda, eliminare kit e aggiornare stato, prezzi, note e avanzamento <strong>WIP (0–100%)</strong>.</li>
+            <li><strong>Installabile come app (PWA):</strong> dal browser su PC o Android puoi installarla nella schermata Home e usarla completamente offline.</li>
           </ul>
         </section>
 
         <!-- Sezione 2 -->
         <section class="guide-card">
           <div class="guide-card-header">
-            <span class="guide-card-icon" aria-hidden="true">✅</span>
-            <h4>2. Cosa puoi fare</h4>
+            <span class="guide-card-icon" aria-hidden="true">📷</span>
+            <h4>2. Le tue Foto</h4>
           </div>
           <ul class="guide-list">
-            <li><strong>Registrarti e accedere da più dispositivi:</strong> crea il tuo account personale con Email/Password o Google per sincronizzare automaticamente il tuo inventario tra PC e smartphone Android.</li>
-            <li><strong>Gestire il tuo stato su ogni kit:</strong> nella scheda <em>Dettagli</em> puoi aggiornare lo stato personale (<em>In Possesso, Acquistato in Arrivo, In Costruzione, Costruito, Mancante/Wishlist, Non Interessato</em>), impostare la percentuale <strong>WIP (0–100%)</strong> e scrivere le tue <strong>note personali</strong>.</li>
-            <li><strong>Esplorare e filtrare la Vetrina:</strong> combina filtri per scala, marca, categoria o codice scatola e azzera tutto in un clic con <em>✕ RESET FILTRI</em>.</li>
-            <li><strong>Salvare e ripristinare il tuo backup:</strong> esporta in qualsiasi momento la tua collezione in formato JSON (<em>💾 SALVA BACKUP</em>) e re-importala quando desideri (<em>📂 IMPORTA</em>).</li>
-            <li><strong>Gestire la sicurezza dell'account:</strong> dal menu Utente puoi cambiare password, richiedere il reset via email, consultare la Privacy Policy o disconnetterti.</li>
+            <li><strong>Più foto per ogni kit:</strong> nella scheda di modifica puoi scattare foto con la fotocamera o caricarle dalla galleria, scegliere quale foto mostrare come <strong>Principale (⭐)</strong>, sostituirle o eliminarle.</li>
+            <li><strong>Ottimizzazione e privacy automatica:</strong> ogni foto viene ridimensionata automaticamente a max 1200 px, compressa per risparmiare spazio e ripulita dai metadati EXIF/GPS prima del salvataggio in IndexedDB.</li>
           </ul>
         </section>
 
         <!-- Sezione 3 -->
-        <section class="guide-card guide-card-rules">
+        <section class="guide-card">
           <div class="guide-card-header">
-            <span class="guide-card-icon" aria-hidden="true">🚫</span>
-            <h4>3. Cosa NON puoi fare (Limitazioni e Regole)</h4>
+            <span class="guide-card-icon" aria-hidden="true">💾</span>
+            <h4>3. Backup &amp; Ripristino (.ZIP)</h4>
           </div>
           <ul class="guide-list">
-            <li><strong>Nessun caricamento foto o modifica al catalogo globale:</strong> gli utenti non possono caricare o scattare foto proprie né creare, modificare o eliminare le schede del database globale dei kit (operazioni riservate esclusivamente all'amministratore).</li>
-            <li><strong>Nessun accesso ai profili altrui:</strong> non è consentito visualizzare, alterare o cancellare i dati, le note o l'inventario di altri utenti; ogni account è isolato nel proprio archivio privato.</li>
-            <li><strong>Divieto di bot, scraping e abusi:</strong> è vietato utilizzare bot, sistemi automatici di scraping, tentare di aggirare il limite dei 20 tester in Beta chiusa o abusare delle risorse del servizio.</li>
-            <li><strong>Contenuti non consentiti:</strong> è vietato inserire nelle note personali contenuti offensivi, illegali, protetti da copyright altrui o non pertinenti al modellismo statico.</li>
+            <li><strong>Salva Backup:</strong> crea un unico file <code>mymodelkit-backup-AAAA-MM-GG.zip</code> contenente tutto il database JSON e tutte le tue foto. Su smartphone puoi condividerlo o salvarlo direttamente nel sistema.</li>
+            <li><strong>Importa con anteprima:</strong> scegli un file <code>.zip</code> (o <code>.json</code>) per vedere quanti kit e foto contiene e decidere se <strong>Unisci</strong> (mantiene i tuoi dati esistenti) oppure <strong>Sostituisci</strong> tutto.</li>
+            <li><strong>Lista dei Desideri &amp; Statistiche:</strong> dal menu <em>⚙️ Impostazioni &amp; Dati</em> in alto a destra puoi stampare la tua Lista dei Desideri, controllare spesa/valore stimato e verificare lo spazio usato sul dispositivo.</li>
           </ul>
         </section>
 
         <!-- Sezione 4 -->
         <section class="guide-card guide-card-legal">
           <div class="guide-card-header">
-            <span class="guide-card-icon" aria-hidden="true">⚖️</span>
-            <h4>4. Copyright, Marchi e Donazioni</h4>
+            <span class="guide-card-icon" aria-hidden="true">🔒</span>
+            <h4>4. Privacy e Protezione dei Dati</h4>
           </div>
           <ul class="guide-list">
-            <li><strong>Progetto amatoriale gratuito e donazioni PayPal:</strong> <em>mymodelkit</em> è un progetto indipendente e gratuito creato per passione. Eventuali donazioni tramite PayPal sono del tutto volontarie e servono esclusivamente a coprire i costi di dominio, hosting e sviluppo.</li>
-            <li><strong>Marchi registrati e box art:</strong> tutti i nomi dei brand, i loghi, i codici prodotto e le immagini delle scatole (<em>box art</em>) appartengono ai rispettivi produttori e detentori dei diritti, e vengono mostrati esclusivamente a scopo informativo, di riconoscimento e di catalogazione personale.</li>
-            <li><strong>Richiesta di rimozione immediata:</strong> se sei un produttore o detentore di diritti e desideri la rimozione di una specifica immagine, marchio o riferimento, contatta l'amministratore all'indirizzo <a href="mailto:kenfalco170@gmail.com?subject=Richiesta%20rimozione%20contenuto%20mymodelkit" class="guide-email-link">kenfalco170@gmail.com</a>: provvederemo alla rimozione immediata.</li>
+            <li><strong>Nessun cloud, nessun tracciamento:</strong> i tuoi dati restano esclusivamente nel browser del tuo dispositivo. Consulta l'<a href="privacy.html" class="guide-email-link">Informativa Privacy</a> per tutti i dettagli.</li>
+            <li><strong>Attenzione alla pulizia del browser:</strong> se cancelli i dati dei siti dal browser senza aver salvato un backup <code>.zip</code>, i dati locali andranno persi. Salva un backup periodicamente!</li>
           </ul>
         </section>
       </div>
@@ -946,20 +773,20 @@
     </div>
   </div>
 
-  <!-- Firebase Cloud SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <!-- Local Storage & ZIP Engine + Preloaded Text Catalogs (Zero External Runtime Dependencies) -->
+  <script src="storage.js?v=1"></script>
+  <script src="zip.js?v=1"></script>
+  <script src="tamiya120.js?v=1"></script>
   <script src="tamiya124.js?v=2"></script>
   <script src="tamiya148.js?v=1"></script>
   <script src="tamiya112.js?v=1"></script>
-  <script src="extra120.js?v=1"></script>
-  <script src="extra148.js?v=1"></script>
-  <script src="extra124.js?v=1"></script>
-  <script src="extra172.js?v=1"></script>
-  <script src="extra132.js?v=1"></script>
-  <script src="extra135.js?v=1"></script>
-  <script src="app.js?v=55"></script>
+  <script src="extra120.js?v=2"></script>
+  <script src="extra148.js?v=2"></script>
+  <script src="extra124.js?v=2"></script>
+  <script src="extra172.js?v=2"></script>
+  <script src="extra132.js?v=2"></script>
+  <script src="extra135.js?v=2"></script>
+  <script src="app.js?v=60"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
