@@ -4056,7 +4056,7 @@ input[name="formStatus"]:checked + .status-radio-pill {
 
 .modal-console-window > .detail-body-content,
 .modal-console-window > .modal-form,
-.modal-console-window > .boxart-modal-body {
+.modal-console-window > .settings-modal-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -4580,7 +4580,14 @@ input[name="formStatus"]:checked + .status-radio-pill {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.settings-modal-body > * {
+  flex-shrink: 0;
 }
 .storage-stats-body {
   padding: 12px 14px;
