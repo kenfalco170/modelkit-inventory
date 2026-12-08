@@ -2131,10 +2131,10 @@ body {
 }
 .brand-vintage-logo {
   display: block;
-  height: 76px;
+  height: 96px;
   width: auto;
   max-width: 100%;
-  filter: drop-shadow(0 2px 0 rgba(20, 33, 61, 0.12));
+  border-radius: 8px;
 }
 .title-text-stack {
   display: flex;
@@ -2791,7 +2791,7 @@ body {
     gap: 0.65rem;
   }
   .brand-vintage-logo {
-    height: 54px;
+    height: 70px;
   }
   .main-headline {
     font-size: 1.35rem;
@@ -3469,7 +3469,8 @@ body {
   box-shadow: 6px 6px 0 #07100D;
 }
 .brand-logo-wrap {
-  background: #F4F0E4;
+  background: #FFFFFF;
+  padding: 4px 10px;
   border: 2px solid #2E4A40;
   box-shadow: 3px 3px 0 #07100D;
 }
