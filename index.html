@@ -6,7 +6,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=27">
+  <link rel="stylesheet" href="styles.css?v=28">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -514,7 +514,7 @@
           <button type="button" class="arcade-action-btn card-btn-danger" id="btnDeleteInEditModal" style="display: none;">🗑️ ELIMINA</button>
           <button type="submit" class="arcade-turbo-btn">
             <span class="turbo-led"></span>
-            SALVA MODELLINO
+            SALVA
           </button>
         </div>
       </form>
@@ -773,8 +773,30 @@
     </div>
   </div>
 
+  <!-- Modal: Acquisizione Webcam (PC Desktop) -->
+  <div class="modal-backdrop" id="webcamModalBackdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="webcamModalTitle">
+    <div class="modal-console-window" style="max-width: 560px;">
+      <div class="modal-window-header">
+        <div class="modal-title-box">
+          <span class="modal-tag">// WEBCAM_CAPTURE.01</span>
+          <h3 id="webcamModalTitle">SCATTA FOTO DA WEBCAM</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnWebcamClose">&times;</button>
+      </div>
+      <div class="webcam-modal-body">
+        <div class="webcam-video-frame">
+          <video id="webcamVideo" autoplay playsinline muted></video>
+        </div>
+      </div>
+      <div class="modal-footer-actions">
+        <button type="button" class="arcade-action-btn" id="btnWebcamCancel">ANNULLA</button>
+        <button type="button" class="arcade-turbo-btn" id="btnWebcamCapture">📸 SCATTA</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Local Storage & ZIP Engine + Preloaded Text Catalogs (Zero External Runtime Dependencies) -->
-  <script src="storage.js?v=1"></script>
+  <script src="storage.js?v=2"></script>
   <script src="zip.js?v=1"></script>
   <script src="tamiya120.js?v=1"></script>
   <script src="tamiya124.js?v=2"></script>
@@ -786,7 +808,7 @@
   <script src="extra172.js?v=2"></script>
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
-  <script src="app.js?v=60"></script>
+  <script src="app.js?v=61"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

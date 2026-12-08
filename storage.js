@@ -176,10 +176,17 @@
 
   async function savePhoto(photoRecord) {
     const db = await openDb();
+    const record = {
+      ...photoRecord,
+      id: photoRecord.id || ('ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9)),
+      modelId: Number(photoRecord.modelId),
+      isPrimary: Boolean(photoRecord.isPrimary),
+      createdAt: photoRecord.createdAt || new Date().toISOString()
+    };
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_PHOTOS, 'readwrite');
-      const req = tx.objectStore(STORE_PHOTOS).put(photoRecord);
-      req.onsuccess = () => resolve(photoRecord.id);
+      const req = tx.objectStore(STORE_PHOTOS).put(record);
+      req.onsuccess = () => resolve(record);
       req.onerror = () => reject(req.error);
     });
   }
@@ -266,6 +273,13 @@
     };
   }
 
+  async function createThumbnailBlob(fileOrBlob, thumbSide = 300, quality = 0.78) {
+    const img = await loadImageFromFileOrBlob(fileOrBlob);
+    const thumb = resizeToCanvas(img, thumbSide);
+    const thumbRes = await canvasToBlob(thumb.canvas, quality);
+    return thumbRes.blob;
+  }
+
   async function requestPersistence() {
     let persisted = false;
     try {
@@ -293,7 +307,8 @@
         quota = est.quota || 0;
       }
     } catch {}
-    return { persisted: Boolean(persisted), usage, quota };
+    const supported = Boolean(navigator.storage && typeof navigator.storage.estimate === 'function');
+    return { supported, persisted: Boolean(persisted), usage, quota };
   }
 
   global.ModelKitStorage = {
@@ -311,6 +326,7 @@
     deletePhoto,
     deletePhotosByModel,
     processImageFile,
+    createThumbnailBlob,
     requestPersistence,
     getStorageEstimate
   };

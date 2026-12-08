@@ -61,6 +61,9 @@ let editPhotos = [];          // [{ id, isExisting, blob, thumbBlob, mimeType, p
 let deletedPhotoIds = [];     // existing photo IDs marked for deletion
 let replacingPhotoIndex = -1;
 
+// Webcam capture stream (Desktop PC)
+let activeWebcamStream = null;
+
 // Import Preview State
 let pendingImport = null;     // { fileName, formatVersion, models, photos: [{ id, modelId, isPrimary, mimeType, blob }] }
 
@@ -720,7 +723,7 @@ function renderEditPhotoManager() {
 async function handleAddPhotoFiles(fileList) {
   if (!fileList || fileList.length === 0) return;
   for (const file of Array.from(fileList)) {
-    if (!file.type || !file.type.startsWith('image/')) continue;
+    if (file.type && !file.type.startsWith('image/')) continue;
     try {
       const processed = await window.ModelKitStorage.processImageFile(file);
       const previewUrl = URL.createObjectURL(processed.blob);
@@ -739,6 +742,79 @@ async function handleAddPhotoFiles(fileList) {
     }
   }
   renderEditPhotoManager();
+}
+
+function stopWebcamStream() {
+  if (activeWebcamStream) {
+    activeWebcamStream.getTracks().forEach(t => t.stop());
+    activeWebcamStream = null;
+  }
+  const video = $('webcamVideo');
+  if (video) video.srcObject = null;
+}
+
+function closeWebcamModal() {
+  stopWebcamStream();
+  const modal = $('webcamModalBackdrop');
+  if (modal) modal.style.display = 'none';
+}
+
+async function openDesktopWebcamModal() {
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+    showToast('📷 Webcam non supportata o contesto non sicuro (HTTPS richiesto).', 'error');
+    return;
+  }
+  try {
+    let stream = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    } catch (firstErr) {
+      if (firstErr && (firstErr.name === 'NotAllowedError' || firstErr.name === 'PermissionDeniedError' || firstErr.name === 'NotFoundError' || firstErr.name === 'DevicesNotFoundError')) {
+        throw firstErr;
+      }
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+    activeWebcamStream = stream;
+    const video = $('webcamVideo');
+    if (video) {
+      video.srcObject = stream;
+      await video.play().catch(() => {});
+    }
+    $('webcamModalBackdrop').style.display = '';
+  } catch (err) {
+    stopWebcamStream();
+    const name = err && err.name ? err.name : '';
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
+      showToast('📷 Nessuna webcam trovata su questo PC!', 'error');
+    } else if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      showToast('📷 Accesso alla webcam negato dal browser.', 'error');
+    } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+      showToast('📷 Webcam già in uso da un\'altra applicazione.', 'error');
+    } else {
+      showToast('📷 Impossibile accedere alla webcam.', 'error');
+    }
+  }
+}
+
+async function captureDesktopWebcamFrame() {
+  const video = $('webcamVideo');
+  if (!video || !video.videoWidth || !video.videoHeight) {
+    showToast('📷 Attendere l\'avvio della webcam...', 'error');
+    return;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  canvas.toBlob(async (blob) => {
+    closeWebcamModal();
+    if (!blob) {
+      showToast('Errore durante lo scatto dalla webcam', 'error');
+      return;
+    }
+    await handleAddPhotoFiles([blob]);
+    showToast('📸 Foto acquisita dalla webcam ✓', 'cyan');
+  }, 'image/jpeg', 0.92);
 }
 
 async function handleReplacePhotoFile(file) {
@@ -1014,7 +1090,7 @@ async function openDetailModal(model) {
     ${model.aftermarket ? `<div><p class="detail-info-label" style="margin-bottom:6px">PARTI AFTERMARKET</p><div class="detail-notes-block">${escHtml(model.aftermarket)}</div></div>` : ''}
     ${model.notes ? `<div><p class="detail-info-label" style="margin-bottom:6px">NOTE VARIE</p><div class="detail-notes-block">${escHtml(model.notes)}</div></div>` : ''}
     <div class="detail-actions-row">
-      <button type="button" class="arcade-action-btn" id="detailEditBtn">✏️ MODIFICA / FOTO</button>
+      <button type="button" class="arcade-action-btn" id="detailEditBtn">✏️ MODIFICA</button>
       <button type="button" class="arcade-turbo-btn" id="detailCloseBtn">✓ CHIUDI</button>
     </div>`;
 
@@ -1497,7 +1573,20 @@ function setupEventListeners() {
   });
 
   // Multi-Photo Manager Events
-  $('btnCameraPhoto')?.addEventListener('click', () => $('formPhotoCamera')?.click());
+  $('btnCameraPhoto')?.addEventListener('click', () => {
+    const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobileDevice) {
+      $('formPhotoCamera')?.click();
+    } else {
+      openDesktopWebcamModal();
+    }
+  });
+  $('btnWebcamClose')?.addEventListener('click', closeWebcamModal);
+  $('btnWebcamCancel')?.addEventListener('click', closeWebcamModal);
+  $('btnWebcamCapture')?.addEventListener('click', captureDesktopWebcamFrame);
+  $('webcamModalBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === $('webcamModalBackdrop')) closeWebcamModal();
+  });
   $('btnChoosePhoto')?.addEventListener('click', () => $('formPhotoFile')?.click());
   $('formPhotoCamera')?.addEventListener('change', async (e) => {
     await handleAddPhotoFiles(e.target.files);
@@ -1555,7 +1644,8 @@ function setupEventListeners() {
   });
   $('btnPrintWishlist')?.addEventListener('click', printWishlistReport);
   $('btnRequestPersist')?.addEventListener('click', async () => {
-    const granted = await window.ModelKitStorage.requestPersistence();
+    const res = await window.ModelKitStorage.requestPersistence();
+    const granted = Boolean(res && res.persisted);
     await refreshStorageInfoPanel();
     showToast(granted ? '🔒 Storage persistente attivato ✓' : 'Il browser non ha concesso la persistenza automatica', granted ? 'cyan' : 'error');
   });
@@ -1601,7 +1691,8 @@ function setupEventListeners() {
   // Escape Key
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if ($('importModalBackdrop')?.style.display !== 'none') closeImportModal();
+    if ($('webcamModalBackdrop')?.style.display !== 'none') closeWebcamModal();
+    else if ($('importModalBackdrop')?.style.display !== 'none') closeImportModal();
     else if ($('guideModalBackdrop')?.style.display !== 'none') closeGuideModal();
     else if ($('modelModalBackdrop')?.style.display !== 'none') closeEditModal();
     else if ($('detailModalBackdrop')?.style.display !== 'none') closeDetailModal();
