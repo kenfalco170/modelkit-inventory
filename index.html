@@ -6,7 +6,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=31">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -795,6 +795,51 @@
     </div>
   </div>
 
+  <!-- Banner discreto installazione PWA (Android/Desktop Chromium & iOS Safari) -->
+  <div class="pwa-install-banner" id="pwaInstallBanner" style="display: none;" role="region" aria-label="Installa l'applicazione">
+    <div class="pwa-install-inner">
+      <img src="mymodelkit-vintage-icon.svg" alt="" class="pwa-install-icon" aria-hidden="true">
+      <div class="pwa-install-copy">
+        <strong class="pwa-install-title">mymodelkit</strong>
+        <span class="pwa-install-sub" id="pwaInstallSub">Usa l'app a schermo intero e offline sul tuo dispositivo.</span>
+      </div>
+      <div class="pwa-install-actions">
+        <button type="button" class="pwa-install-cta" id="btnPwaInstallAction">📲 INSTALLA APP</button>
+        <button type="button" class="pwa-install-close" id="btnPwaInstallDismiss" title="Chiudi per 7 giorni" aria-label="Chiudi invito installazione">&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Istruzioni installazione iOS (Safari) -->
+  <div class="modal-backdrop" id="iosInstallModalBackdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="iosInstallModalTitle">
+    <div class="modal-console-window" style="max-width: 440px;">
+      <div class="modal-window-header">
+        <div class="modal-title-box">
+          <span class="modal-tag">// IOS_PWA_INSTALL</span>
+          <h3 id="iosInstallModalTitle">INSTALLA SU IPHONE / IPAD</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnIosInstallClose" aria-label="Chiudi istruzioni">&times;</button>
+      </div>
+      <div class="settings-modal-body">
+        <div class="ios-install-box">
+          <div class="ios-share-icon-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#E3B23C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12"></path>
+              <polyline points="7 8 12 3 17 8"></polyline>
+              <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path>
+            </svg>
+          </div>
+          <p class="ios-install-instructions">
+            Tocca l'icona <strong>Condividi</strong> (quadrato con freccia verso l'alto) nella barra del browser e seleziona <strong>'Aggiungi alla schermata Home'</strong>.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer-actions">
+        <button type="button" class="arcade-turbo-btn" id="btnIosInstallDone">✓ HO CAPITO</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Local Storage & ZIP Engine + Preloaded Text Catalogs (Zero External Runtime Dependencies) -->
   <script src="storage.js?v=2"></script>
   <script src="zip.js?v=1"></script>
@@ -808,7 +853,7 @@
   <script src="extra172.js?v=2"></script>
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
-  <script src="app.js?v=61"></script>
+  <script src="app.js?v=62"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

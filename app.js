@@ -40,6 +40,8 @@ const REMINDER_DAYS_THRESHOLD = 14;
 const LS_LAST_BACKUP = 'mmk_last_backup_at';
 const LS_CHANGES_SINCE_BACKUP = 'mmk_changes_since_backup';
 const LS_REMINDER_SNOOZE_UNTIL = 'mmk_reminder_snooze_until';
+const LS_PWA_INSTALL_DISMISSED = 'mmk_pwa_install_dismissed_until';
+const PWA_INSTALL_DISMISS_DAYS = 7;
 
 // ─── APP STATE ────────────────────────────────────────────────────────────────
 let allModels = [];
@@ -63,6 +65,10 @@ let replacingPhotoIndex = -1;
 
 // Webcam capture stream (Desktop PC)
 let activeWebcamStream = null;
+
+// PWA Install Prompt State
+let deferredInstallPrompt = null;
+let pwaInstallMode = null; // 'chromium' | 'ios'
 
 // Import Preview State
 let pendingImport = null;     // { fileName, formatVersion, models, photos: [{ id, modelId, isPrimary, mimeType, blob }] }
@@ -1466,6 +1472,116 @@ function closeGuideModal() {
   document.body.style.overflow = '';
 }
 
+// ─── PWA INSTALL PROMPT (CHROMIUM ANDROID/DESKTOP & iOS SAFARI) ──────────────
+function isRunningStandalone() {
+  return Boolean(
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true
+  );
+}
+
+function isIosDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isPwaInstallDismissed() {
+  const until = parseInt(localStorage.getItem(LS_PWA_INSTALL_DISMISSED) || '0', 10) || 0;
+  return Date.now() < until;
+}
+
+function hidePwaInstallBanner() {
+  const banner = $('pwaInstallBanner');
+  if (banner) banner.style.display = 'none';
+}
+
+function showPwaInstallBanner(mode) {
+  if (isRunningStandalone() || isPwaInstallDismissed()) return;
+  const banner = $('pwaInstallBanner');
+  const ctaBtn = $('btnPwaInstallAction');
+  const subEl  = $('pwaInstallSub');
+  if (!banner || !ctaBtn) return;
+
+  pwaInstallMode = mode;
+  if (mode === 'ios') {
+    ctaBtn.textContent = '📲 INSTALLA SU IPHONE';
+    if (subEl) subEl.textContent = 'Aggiungi mymodelkit alla schermata Home per usarla come app.';
+  } else {
+    ctaBtn.textContent = '📲 INSTALLA APP';
+    if (subEl) subEl.textContent = 'Installa mymodelkit per usarla a schermo intero e offline.';
+  }
+  banner.style.display = '';
+}
+
+function openIosInstallModal() {
+  const modal = $('iosInstallModalBackdrop');
+  if (!modal) return;
+  modal.style.display = '';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeIosInstallModal() {
+  const modal = $('iosInstallModalBackdrop');
+  if (!modal) return;
+  modal.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function initPwaInstallSystem() {
+  if (isRunningStandalone()) {
+    hidePwaInstallBanner();
+    return;
+  }
+
+  // Android / Desktop Chromium
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    showPwaInstallBanner('chromium');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    hidePwaInstallBanner();
+    showToast('📲 mymodelkit installata sul dispositivo ✓', 'cyan');
+  });
+
+  // iOS Safari (does not fire beforeinstallprompt)
+  if (isIosDevice()) {
+    showPwaInstallBanner('ios');
+  }
+
+  $('btnPwaInstallAction')?.addEventListener('click', async () => {
+    if (pwaInstallMode === 'ios') {
+      openIosInstallModal();
+      return;
+    }
+    if (!deferredInstallPrompt) return;
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        hidePwaInstallBanner();
+      }
+    } catch (err) {
+      console.warn('Install prompt error:', err);
+    }
+  });
+
+  $('btnPwaInstallDismiss')?.addEventListener('click', () => {
+    const snoozeUntil = Date.now() + PWA_INSTALL_DISMISS_DAYS * 24 * 60 * 60 * 1000;
+    localStorage.setItem(LS_PWA_INSTALL_DISMISSED, String(snoozeUntil));
+    hidePwaInstallBanner();
+  });
+
+  $('btnIosInstallClose')?.addEventListener('click', closeIosInstallModal);
+  $('btnIosInstallDone')?.addEventListener('click', closeIosInstallModal);
+  $('iosInstallModalBackdrop')?.addEventListener('click', (e) => {
+    if (e.target === $('iosInstallModalBackdrop')) closeIosInstallModal();
+  });
+}
+
 // ─── EVENT LISTENERS ─────────────────────────────────────────────────────────
 function setupEventListeners() {
   // Filters & Sort
@@ -1691,7 +1807,8 @@ function setupEventListeners() {
   // Escape Key
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if ($('webcamModalBackdrop')?.style.display !== 'none') closeWebcamModal();
+    if ($('iosInstallModalBackdrop')?.style.display !== 'none') closeIosInstallModal();
+    else if ($('webcamModalBackdrop')?.style.display !== 'none') closeWebcamModal();
     else if ($('importModalBackdrop')?.style.display !== 'none') closeImportModal();
     else if ($('guideModalBackdrop')?.style.display !== 'none') closeGuideModal();
     else if ($('modelModalBackdrop')?.style.display !== 'none') closeEditModal();
@@ -1705,6 +1822,7 @@ async function bootSystem() {
   setInterval(updateClock, 1000);
   updateClock();
   setupEventListeners();
+  initPwaInstallSystem();
   updateFilterUI();
 
   try {

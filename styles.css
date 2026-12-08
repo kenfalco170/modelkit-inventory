@@ -4738,3 +4738,142 @@ input[name="formStatus"]:checked + .status-radio-pill {
   object-fit: cover;
   display: block;
 }
+
+/* =============================================================================
+   PWA INSTALL BANNER (NON-INVASIVE BOTTOM BAR) & iOS INSTRUCTIONS MODAL
+   ============================================================================= */
+.pwa-install-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 950;
+  width: calc(100% - 24px);
+  max-width: 560px;
+  background: #172B24;
+  border: 2px solid #E3B23C;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(4, 10, 8, 0.72);
+  padding: 10px 12px;
+}
+.pwa-install-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pwa-install-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 1px solid #2E4A40;
+}
+.pwa-install-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.pwa-install-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 13.5px;
+  color: #F4F0E4;
+  line-height: 1.2;
+}
+.pwa-install-sub {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  color: #9DB5AA;
+  line-height: 1.3;
+}
+.pwa-install-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pwa-install-cta {
+  background: #E3B23C;
+  color: #0F1F1A;
+  border: 2px solid #E3B23C;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #07100D;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+.pwa-install-cta:hover {
+  background: #ECC25A;
+  transform: translateY(-1px);
+}
+.pwa-install-close {
+  background: #0F1F1A;
+  color: #9DB5AA;
+  border: 1px solid #2E4A40;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pwa-install-close:hover {
+  color: #F4F0E4;
+  border-color: #9DB5AA;
+}
+.ios-install-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #0F1F1A;
+  border: 1.5px solid #2E4A40;
+  border-left: 4px solid #E3B23C;
+  border-radius: 10px;
+  padding: 14px;
+}
+.ios-share-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #172B24;
+  border: 1.5px solid #2E4A40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ios-install-instructions {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #F4F0E4;
+}
+.ios-install-instructions strong {
+  color: #E3B23C;
+}
+@media (max-width: 460px) {
+  .pwa-install-inner {
+    flex-wrap: wrap;
+  }
+  .pwa-install-actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: 2px;
+  }
+  .pwa-install-cta {
+    flex: 1;
+    text-align: center;
+  }
+}
