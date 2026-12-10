@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=34">
+  <link rel="stylesheet" href="styles.css?v=35">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -47,8 +47,8 @@
     </div>
     <div class="strip-right">
       <button type="button" class="header-guide-btn" id="btnHeaderGuide" title="Apri Guida all'uso" aria-haspopup="dialog" aria-controls="guideModalBackdrop">❓ GUIDA</button>
-      <button type="button" class="header-cookie-btn" id="btnManageCookies" title="Gestisci preferenze cookie">🍪 GESTISCI COOKIE</button>
-      <button type="button" class="user-account-sticky-btn" id="btnHeaderSettings" title="Impostazioni, statistiche, spazio usato e backup">⚙️ IMPOSTAZIONI &amp; DATI</button>
+      <button type="button" class="header-guide-btn" id="btnManageCookies" onclick="window.openCookieBanner && window.openCookieBanner(event)" title="Gestisci preferenze cookie">🍪 GESTISCI COOKIE</button>
+      <button type="button" class="header-guide-btn" id="btnHeaderSettings" title="Impostazioni, statistiche, spazio usato e backup">⚙️ IMPOSTAZIONI &amp; DATI</button>
     </div>
   </nav>
 
@@ -911,7 +911,7 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=67"></script>
+  <script src="app.js?v=68"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

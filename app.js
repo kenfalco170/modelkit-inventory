@@ -1728,13 +1728,25 @@ function applyCookieConsent(choice) {
 
 function showCookieConsentBanner() {
   const banner = $('cookieConsentBanner');
-  if (banner) banner.style.display = '';
+  if (!banner) return;
+  banner.classList.remove('hidden', 'is-hidden');
+  banner.style.setProperty('display', 'block', 'important');
+  banner.style.setProperty('visibility', 'visible', 'important');
+  banner.style.setProperty('opacity', '1', 'important');
+  banner.style.setProperty('z-index', '9999', 'important');
 }
 
 function hideCookieConsentBanner() {
   const banner = $('cookieConsentBanner');
-  if (banner) banner.style.display = 'none';
+  if (!banner) return;
+  banner.style.setProperty('display', 'none', 'important');
 }
+
+window.openCookieBanner = function(e) {
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+  showCookieConsentBanner();
+};
 
 function initCookieConsent() {
   let saved = null;
@@ -1762,8 +1774,7 @@ function initCookieConsent() {
   });
 
   $('btnManageCookies')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    showCookieConsentBanner();
+    window.openCookieBanner(e);
   });
 }
 
