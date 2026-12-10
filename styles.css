@@ -4970,6 +4970,36 @@ button.footer-up-btn {
   font-family: inherit;
   cursor: pointer;
 }
+.header-cookie-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  background: #11231D;
+  color: #9DB5AA;
+  border: 1.5px solid #2E4A40;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.header-cookie-btn:hover {
+  color: #F4F0E4;
+  border-color: #E3B23C;
+  background: #172B24;
+}
+@media (max-width: 560px) {
+  .header-cookie-btn {
+    padding: 5px 8px;
+    font-size: 9.5px;
+  }
+}
 @media (max-width: 480px) {
   .cookie-consent-actions {
     width: 100%;

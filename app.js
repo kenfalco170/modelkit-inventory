@@ -1761,7 +1761,8 @@ function initCookieConsent() {
     hideCookieConsentBanner();
   });
 
-  $('btnManageCookies')?.addEventListener('click', () => {
+  $('btnManageCookies')?.addEventListener('click', (e) => {
+    e.preventDefault();
     showCookieConsentBanner();
   });
 }
