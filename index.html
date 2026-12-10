@@ -12,7 +12,7 @@
       'ad_personalization': 'denied'
     });
     try {
-      if (localStorage.getItem('mmk_cookie_consent') === 'granted') {
+      if (localStorage.getItem('cookie_consent') === 'granted') {
         gtag('consent', 'update', { 'analytics_storage': 'granted' });
       }
     } catch (e) {}
@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=37">
+  <link rel="stylesheet" href="styles.css?v=38">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -47,7 +47,7 @@
     </div>
     <div class="strip-right">
       <button type="button" class="header-guide-btn" id="btnHeaderGuide" title="Apri Guida all'uso" aria-haspopup="dialog" aria-controls="guideModalBackdrop">❓ GUIDA</button>
-      <button type="button" class="header-guide-btn" id="btnManageCookies" onclick="event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('apri-banner-cookie')); return false;" title="Gestisci preferenze cookie">🍪 GESTISCI COOKIE</button>
+      <button type="button" class="header-guide-btn" id="btnManageCookies" onclick="if(window.openMmkCookieBar){window.openMmkCookieBar(event);}return false;" title="Gestisci preferenze cookie">🍪 GESTISCI COOKIE</button>
       <button type="button" class="header-guide-btn" id="btnHeaderSettings" title="Impostazioni, statistiche, spazio usato e backup">⚙️ IMPOSTAZIONI &amp; DATI</button>
     </div>
   </nav>
@@ -839,94 +839,87 @@
     </div>
   </div>
 
-  <!-- Banner Cookie GDPR & Google Consent Mode v2 (sempre presente nel DOM) -->
-  <div class="cookie-consent-banner" id="cookieConsentBanner" style="display: none;" role="dialog" aria-live="polite" aria-label="Preferenze cookie">
-    <div class="cookie-consent-inner">
-      <p class="cookie-consent-text">
+  <!-- Banner Cookie GDPR & Google Consent Mode v2 (riscritto da zero, zero timer, zero animazioni, zero click-outside) -->
+  <div id="mmkCookieBar" class="mmk-cookie-bar" style="display: none;" role="dialog" aria-label="Preferenze cookie">
+    <div class="mmk-cookie-bar-inner">
+      <p class="mmk-cookie-bar-text">
         Questo sito utilizza cookie tecnici e analitici anonimi per migliorare l'esperienza di navigazione.
       </p>
-      <div class="cookie-consent-actions">
-        <button type="button" class="cookie-consent-btn" id="btnCookieReject">Rifiuta</button>
-        <button type="button" class="cookie-consent-btn" id="btnCookieAccept">Accetta</button>
+      <div class="mmk-cookie-bar-actions">
+        <button type="button" class="mmk-cookie-bar-btn" id="mmkCookieReject">Rifiuta</button>
+        <button type="button" class="mmk-cookie-bar-btn" id="mmkCookieAccept">Accetta</button>
       </div>
     </div>
   </div>
   <script>
     (function () {
-      window.__mmkCookieBannerForcedOpen = false;
+      var bar = document.getElementById('mmkCookieBar');
+      var btnAccept = document.getElementById('mmkCookieAccept');
+      var btnReject = document.getElementById('mmkCookieReject');
+      var saved = null;
+      try { saved = localStorage.getItem('cookie_consent'); } catch (e) {}
 
-      function forceShowCookieBanner(isManualOpen) {
-        var b = document.getElementById('cookieConsentBanner');
-        if (!b) return;
-        if (isManualOpen) window.__mmkCookieBannerForcedOpen = true;
-        b.classList.remove('hidden', 'is-hidden', 'd-none');
-        b.style.setProperty('position', 'fixed', 'important');
-        b.style.setProperty('bottom', '14px', 'important');
-        b.style.setProperty('z-index', '999999', 'important');
-        b.style.setProperty('display', 'block', 'important');
-        b.style.setProperty('visibility', 'visible', 'important');
-        b.style.setProperty('opacity', '1', 'important');
+      // Stato booleano dedicato: aperto solo se cookie_consent e' vuoto
+      var isCookieBannerOpen = !(saved === 'granted' || saved === 'denied');
+
+      function renderCookieBanner() {
+        if (!bar) return;
+        bar.style.display = isCookieBannerOpen ? 'flex' : 'none';
       }
 
-      function forceHideCookieBanner(explicitUserChoice) {
-        if (window.__mmkCookieBannerForcedOpen && explicitUserChoice !== true) {
-          return;
-        }
-        if (explicitUserChoice === true) {
-          window.__mmkCookieBannerForcedOpen = false;
-        }
-        var b = document.getElementById('cookieConsentBanner');
-        if (!b) return;
-        b.style.setProperty('display', 'none', 'important');
-      }
-
-      function saveAndApplyCookieChoice(choice) {
-        try { localStorage.setItem('mmk_cookie_consent', choice); } catch (e) {}
+      function applyConsent(choice) {
+        try { localStorage.setItem('cookie_consent', choice); } catch (e) {}
         if (typeof window.gtag === 'function') {
           window.gtag('consent', 'update', {
             analytics_storage: choice === 'granted' ? 'granted' : 'denied'
           });
         }
-        forceHideCookieBanner(true);
       }
 
-      window.__mmkShowCookieBanner = forceShowCookieBanner;
-      window.__mmkHideCookieBanner = forceHideCookieBanner;
-
-      window.addEventListener('apri-banner-cookie', function () {
-        forceShowCookieBanner(true);
-      });
-
-      var btnAccept = document.getElementById('btnCookieAccept');
-      var btnReject = document.getElementById('btnCookieReject');
-      if (btnAccept) {
-        btnAccept.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          saveAndApplyCookieChoice('granted');
-        });
-      }
-      if (btnReject) {
-        btnReject.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          saveAndApplyCookieChoice('denied');
-        });
-      }
-
-      // Controllo iniziale una sola volta al caricamento (mai se aperto manualmente)
-      var saved = null;
-      try { saved = localStorage.getItem('mmk_cookie_consent'); } catch (e) {}
+      // Applica consenso salvato se presente (senza chiudere se riaperto)
       if (saved === 'granted' || saved === 'denied') {
         if (typeof window.gtag === 'function') {
           window.gtag('consent', 'update', {
             analytics_storage: saved === 'granted' ? 'granted' : 'denied'
           });
         }
-        forceHideCookieBanner(false);
-      } else {
-        forceShowCookieBanner(false);
       }
+
+      // Apertura manuale dal pulsante "Gestisci cookie" nell'header
+      window.openMmkCookieBar = function (ev) {
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+        isCookieBannerOpen = true;
+        renderCookieBanner();
+      };
+
+      // Supporto anche per eventuale evento globale 'apri-banner-cookie'
+      window.addEventListener('apri-banner-cookie', function () {
+        isCookieBannerOpen = true;
+        renderCookieBanner();
+      });
+
+      // UNICO modo per chiudere il banner: clic esplicito su Accetta o Rifiuta
+      if (btnAccept) {
+        btnAccept.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          applyConsent('granted');
+          isCookieBannerOpen = false;
+          renderCookieBanner();
+        });
+      }
+      if (btnReject) {
+        btnReject.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          applyConsent('denied');
+          isCookieBannerOpen = false;
+          renderCookieBanner();
+        });
+      }
+
+      renderCookieBanner();
     })();
   </script>
 
@@ -989,7 +982,7 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=71"></script>
+  <script src="app.js?v=72"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

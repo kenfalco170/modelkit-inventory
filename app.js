@@ -41,7 +41,6 @@ const LS_LAST_BACKUP = 'mmk_last_backup_at';
 const LS_CHANGES_SINCE_BACKUP = 'mmk_changes_since_backup';
 const LS_REMINDER_SNOOZE_UNTIL = 'mmk_reminder_snooze_until';
 const LS_PWA_INSTALL_DISMISSED = 'mmk_pwa_install_dismissed_until';
-const LS_COOKIE_CONSENT = 'mmk_cookie_consent';
 const PWA_INSTALL_DISMISS_DAYS = 7;
 
 // ─── APP STATE ────────────────────────────────────────────────────────────────
@@ -1716,12 +1715,7 @@ function initPwaInstallSystem() {
   });
 }
 
-// ─── GDPR COOKIE CONSENT BANNER & GOOGLE CONSENT MODE V2 ─────────────────────
-// Gestito in modo autonomo e sincrono dallo script inline subito dopo #cookieConsentBanner in index.html
-// per impedire qualsiasi race-condition o chiusura automatica.
-function initCookieConsent() {
-  // Nessuna chiusura automatica qui: la gestione è già attiva in index.html
-}
+
 
 // ─── EVENT LISTENERS ─────────────────────────────────────────────────────────
 function setupEventListeners() {
@@ -1967,7 +1961,6 @@ async function bootSystem() {
   updateClock();
   setupEventListeners();
   initHistoryNavigation();
-  initCookieConsent();
   initPwaInstallSystem();
   updateFilterUI();
 
