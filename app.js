@@ -1730,10 +1730,12 @@ function showCookieConsentBanner() {
   const banner = $('cookieConsentBanner');
   if (!banner) return;
   banner.classList.remove('hidden', 'is-hidden', 'd-none');
+  banner.style.setProperty('position', 'fixed', 'important');
+  banner.style.setProperty('bottom', '14px', 'important');
   banner.style.setProperty('display', 'block', 'important');
   banner.style.setProperty('visibility', 'visible', 'important');
   banner.style.setProperty('opacity', '1', 'important');
-  banner.style.setProperty('z-index', '99999', 'important');
+  banner.style.setProperty('z-index', '999999', 'important');
 }
 
 function hideCookieConsentBanner() {
@@ -1742,11 +1744,7 @@ function hideCookieConsentBanner() {
   banner.style.setProperty('display', 'none', 'important');
 }
 
-window.openCookieBanner = function(e) {
-  if (e && typeof e.preventDefault === 'function') e.preventDefault();
-  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-  showCookieConsentBanner();
-};
+window.addEventListener('apri-banner-cookie', showCookieConsentBanner);
 
 function initCookieConsent() {
   let saved = null;
@@ -1771,14 +1769,6 @@ function initCookieConsent() {
     try { localStorage.setItem(LS_COOKIE_CONSENT, 'denied'); } catch {}
     applyCookieConsent('denied');
     hideCookieConsentBanner();
-  });
-
-  // Delegated click listener garantito per #btnManageCookies
-  document.addEventListener('click', (e) => {
-    const trigger = e.target && e.target.closest ? e.target.closest('#btnManageCookies') : null;
-    if (trigger) {
-      window.openCookieBanner(e);
-    }
   });
 }
 

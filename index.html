@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=36">
+  <link rel="stylesheet" href="styles.css?v=37">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -47,7 +47,7 @@
     </div>
     <div class="strip-right">
       <button type="button" class="header-guide-btn" id="btnHeaderGuide" title="Apri Guida all'uso" aria-haspopup="dialog" aria-controls="guideModalBackdrop">❓ GUIDA</button>
-      <button type="button" class="header-guide-btn" id="btnManageCookies" onclick="window.openCookieBanner && window.openCookieBanner(event)" title="Gestisci preferenze cookie">🍪 GESTISCI COOKIE</button>
+      <button type="button" class="header-guide-btn" id="btnManageCookies" onclick="window.dispatchEvent(new Event('apri-banner-cookie'))" title="Gestisci preferenze cookie">🍪 GESTISCI COOKIE</button>
       <button type="button" class="header-guide-btn" id="btnHeaderSettings" title="Impostazioni, statistiche, spazio usato e backup">⚙️ IMPOSTAZIONI &amp; DATI</button>
     </div>
   </nav>
@@ -839,7 +839,7 @@
     </div>
   </div>
 
-  <!-- Banner Cookie GDPR & Google Consent Mode v2 -->
+  <!-- Banner Cookie GDPR & Google Consent Mode v2 (sempre presente nel DOM) -->
   <div class="cookie-consent-banner" id="cookieConsentBanner" style="display: none;" role="dialog" aria-live="polite" aria-label="Preferenze cookie">
     <div class="cookie-consent-inner">
       <p class="cookie-consent-text">
@@ -851,6 +851,22 @@
       </div>
     </div>
   </div>
+  <script>
+    (function () {
+      function forceShowCookieBanner() {
+        var b = document.getElementById('cookieConsentBanner');
+        if (!b) return;
+        b.classList.remove('hidden', 'is-hidden', 'd-none');
+        b.style.setProperty('position', 'fixed', 'important');
+        b.style.setProperty('bottom', '14px', 'important');
+        b.style.setProperty('z-index', '999999', 'important');
+        b.style.setProperty('display', 'block', 'important');
+        b.style.setProperty('visibility', 'visible', 'important');
+        b.style.setProperty('opacity', '1', 'important');
+      }
+      window.addEventListener('apri-banner-cookie', forceShowCookieBanner);
+    })();
+  </script>
 
   <!-- Banner discreto installazione PWA (Android/Desktop Chromium & iOS Safari) -->
   <div class="pwa-install-banner" id="pwaInstallBanner" style="display: none;" role="region" aria-label="Installa l'applicazione">
@@ -911,7 +927,7 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=69"></script>
+  <script src="app.js?v=70"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

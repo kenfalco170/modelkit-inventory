@@ -4913,7 +4913,7 @@ input[name="formStatus"]:checked + .status-radio-pill {
   left: 50%;
   bottom: 14px;
   transform: translateX(-50%);
-  z-index: 99999;
+  z-index: 999999;
   width: calc(100% - 24px);
   max-width: 680px;
   background: #172B24;
