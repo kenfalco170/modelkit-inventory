@@ -70,6 +70,10 @@ let activeWebcamStream = null;
 let deferredInstallPrompt = null;
 let pwaInstallMode = null; // 'chromium' | 'ios'
 
+// Browser History Navigation Stack (pushState / popstate)
+let modalHistoryStack = []; // [{ type: 'detail'|'edit'|'webcam'|'settings'|'import'|'guide'|'iosInstall', modelId?: number }]
+let ignoreNextPopstates = 0;
+
 // Import Preview State
 let pendingImport = null;     // { fileName, formatVersion, models, photos: [{ id, modelId, isPrimary, mimeType, blob }] }
 
@@ -769,10 +773,118 @@ function stopWebcamStream() {
   if (video) video.srcObject = null;
 }
 
-function closeWebcamModal() {
+function syncBodyOverflow() {
+  document.body.style.overflow = modalHistoryStack.length > 0 ? 'hidden' : '';
+}
+
+function pushModalHistory(type, meta = {}) {
+  const top = modalHistoryStack[modalHistoryStack.length - 1];
+  if (top && top.type === type) return;
+  modalHistoryStack.push({ type, ...meta });
+  try {
+    window.history.pushState({ mmkModal: type, depth: modalHistoryStack.length }, '');
+  } catch (err) {
+    console.warn('history.pushState non disponibile:', err);
+  }
+  syncBodyOverflow();
+}
+
+function popModalHistory(type, fromPopstate = false) {
+  const isFromPopstate = (fromPopstate === true);
+  const idx = modalHistoryStack.map(x => x.type).lastIndexOf(type);
+  if (idx === -1) {
+    syncBodyOverflow();
+    return;
+  }
+  const stepsToPop = modalHistoryStack.length - idx;
+  modalHistoryStack.splice(idx, stepsToPop);
+  syncBodyOverflow();
+  if (!isFromPopstate && stepsToPop > 0) {
+    ignoreNextPopstates += 1;
+    try {
+      window.history.go(-stepsToPop);
+    } catch (err) {
+      ignoreNextPopstates = Math.max(0, ignoreNextPopstates - 1);
+    }
+  }
+}
+
+function restoreUnderlyingDetailIfAny() {
+  const prev = modalHistoryStack[modalHistoryStack.length - 1];
+  if (prev && prev.type === 'detail' && prev.modelId) {
+    const prevModel = allModels.find(m => Number(m.id) === Number(prev.modelId));
+    if (prevModel) openDetailModal(prevModel, true);
+  }
+}
+
+function closeAllModalsFromHistory() {
+  if (modalHistoryStack.length === 0) return;
+  const steps = modalHistoryStack.length;
+  modalHistoryStack = [];
+  closeWebcamModal(true);
+  closeImportModal(true);
+  closeIosInstallModal(true);
+  closeGuideModal(true);
+  closeSettingsModal(true);
+  closeEditModal(true);
+  closeDetailModal(true);
+  syncBodyOverflow();
+  ignoreNextPopstates += 1;
+  try {
+    window.history.go(-steps);
+  } catch (err) {
+    ignoreNextPopstates = Math.max(0, ignoreNextPopstates - 1);
+  }
+}
+
+function initHistoryNavigation() {
+  try {
+    window.history.replaceState({ mmkBase: true, depth: 0 }, '');
+  } catch {}
+
+  window.addEventListener('popstate', () => {
+    if (ignoreNextPopstates > 0) {
+      ignoreNextPopstates--;
+      return;
+    }
+    if (modalHistoryStack.length === 0) return;
+
+    const closed = modalHistoryStack.pop();
+    if (!closed) return;
+
+    switch (closed.type) {
+      case 'webcam':
+        closeWebcamModal(true);
+        break;
+      case 'iosInstall':
+        closeIosInstallModal(true);
+        break;
+      case 'import':
+        closeImportModal(true);
+        break;
+      case 'guide':
+        closeGuideModal(true);
+        break;
+      case 'settings':
+        closeSettingsModal(true);
+        break;
+      case 'edit':
+        closeEditModal(true);
+        restoreUnderlyingDetailIfAny();
+        break;
+      case 'detail':
+        closeDetailModal(true);
+        break;
+    }
+    syncBodyOverflow();
+  });
+}
+
+function closeWebcamModal(fromPopstate = false) {
   stopWebcamStream();
   const modal = $('webcamModalBackdrop');
   if (modal) modal.style.display = 'none';
+  popModalHistory('webcam', fromPopstate);
 }
 
 async function openDesktopWebcamModal() {
@@ -797,6 +909,7 @@ async function openDesktopWebcamModal() {
       await video.play().catch(() => {});
     }
     $('webcamModalBackdrop').style.display = '';
+    pushModalHistory('webcam');
   } catch (err) {
     stopWebcamStream();
     const name = err && err.name ? err.name : '';
@@ -878,7 +991,7 @@ function openNewModelModal() {
   if ($('btnDeleteInEditModal')) $('btnDeleteInEditModal').style.display = 'none';
   renderEditPhotoManager();
   $('modelModalBackdrop').style.display = '';
-  document.body.style.overflow = 'hidden';
+  pushModalHistory('edit');
 }
 
 async function openEditModelModal(model) {
@@ -932,13 +1045,17 @@ async function openEditModelModal(model) {
   if ($('btnDeleteInEditModal')) $('btnDeleteInEditModal').style.display = '';
   renderEditPhotoManager();
   $('modelModalBackdrop').style.display = '';
-  document.body.style.overflow = 'hidden';
+  pushModalHistory('edit', { modelId: editingId });
 }
 
-function closeEditModal() {
+function closeEditModal(fromPopstate = false) {
+  const isFromPopstate = (fromPopstate === true);
   clearEditPhotoStaging();
   $('modelModalBackdrop').style.display = 'none';
-  document.body.style.overflow = '';
+  popModalHistory('edit', isFromPopstate);
+  if (!isFromPopstate) {
+    restoreUnderlyingDetailIfAny();
+  }
 }
 
 async function handleFormSubmit(e) {
@@ -1011,7 +1128,7 @@ async function handleFormSubmit(e) {
     renderGrid();
     refreshStats();
     recordLocalModification();
-    closeEditModal();
+    closeAllModalsFromHistory();
     showToast(editingId ? 'Modellino aggiornato ✓' : 'Modellino registrato ✓', 'cyan');
   } catch (err) {
     console.error('Errore salvataggio:', err);
@@ -1033,7 +1150,7 @@ async function handleDeleteCurrentModel() {
     renderGrid();
     refreshStats();
     recordLocalModification();
-    closeEditModal();
+    closeAllModalsFromHistory();
     showToast('Modellino eliminato ✓', 'cyan');
   } catch (err) {
     console.error('Errore eliminazione:', err);
@@ -1047,13 +1164,13 @@ function revokeActiveDetailUrls() {
   activeDetailUrls = [];
 }
 
-function closeDetailModal() {
+function closeDetailModal(fromPopstate = false) {
   revokeActiveDetailUrls();
   $('detailModalBackdrop').style.display = 'none';
-  document.body.style.overflow = '';
+  popModalHistory('detail', fromPopstate);
 }
 
-async function openDetailModal(model) {
+async function openDetailModal(model, isHistoryRestore = false) {
   revokeActiveDetailUrls();
   $('detailHeaderTitle').textContent = `${model.name || 'SCHEDA DETTAGLIO'}${model.kitCode ? ` — ${model.kitCode}` : ''}`;
   const c = $('detailContentContainer');
@@ -1111,11 +1228,17 @@ async function openDetailModal(model) {
     </div>`;
 
   $('detailModalBackdrop').style.display = '';
-  document.body.style.overflow = 'hidden';
+  if (!isHistoryRestore) {
+    pushModalHistory('detail', { modelId: Number(model.id) });
+  } else {
+    syncBodyOverflow();
+  }
 
-  $('detailCloseBtn')?.addEventListener('click', closeDetailModal);
+  $('detailCloseBtn')?.addEventListener('click', () => closeDetailModal(false));
   $('detailEditBtn')?.addEventListener('click', () => {
-    closeDetailModal();
+    // Nasconde visivamente il dettaglio ma lo mantiene nello stack così Indietro torna qui
+    revokeActiveDetailUrls();
+    $('detailModalBackdrop').style.display = 'none';
     openEditModelModal(model);
   });
 
@@ -1330,17 +1453,17 @@ async function handleImportFileSelected(file) {
     }
 
     $('importModalBackdrop').style.display = '';
-    document.body.style.overflow = 'hidden';
+    pushModalHistory('import');
   } catch (err) {
     console.error('Errore lettura backup:', err);
     showToast(`File backup non valido: ${err.message || 'errore lettura'}`, 'error');
   }
 }
 
-function closeImportModal() {
+function closeImportModal(fromPopstate = false) {
   pendingImport = null;
   $('importModalBackdrop').style.display = 'none';
-  document.body.style.overflow = '';
+  popModalHistory('import', fromPopstate);
 }
 
 async function executeImport(mode) {
@@ -1464,22 +1587,22 @@ function openSettingsModal() {
   refreshStats();
   refreshStorageInfoPanel();
   $('settingsModalBackdrop').style.display = '';
-  document.body.style.overflow = 'hidden';
+  pushModalHistory('settings');
 }
 
-function closeSettingsModal() {
+function closeSettingsModal(fromPopstate = false) {
   $('settingsModalBackdrop').style.display = 'none';
-  document.body.style.overflow = '';
+  popModalHistory('settings', fromPopstate);
 }
 
 function openGuideModal() {
   $('guideModalBackdrop').style.display = '';
-  document.body.style.overflow = 'hidden';
+  pushModalHistory('guide');
 }
 
-function closeGuideModal() {
+function closeGuideModal(fromPopstate = false) {
   $('guideModalBackdrop').style.display = 'none';
-  document.body.style.overflow = '';
+  popModalHistory('guide', fromPopstate);
 }
 
 // ─── PWA INSTALL PROMPT (CHROMIUM ANDROID/DESKTOP & iOS SAFARI) ──────────────
@@ -1527,14 +1650,14 @@ function openIosInstallModal() {
   const modal = $('iosInstallModalBackdrop');
   if (!modal) return;
   modal.style.display = '';
-  document.body.style.overflow = 'hidden';
+  pushModalHistory('iosInstall');
 }
 
-function closeIosInstallModal() {
+function closeIosInstallModal(fromPopstate = false) {
   const modal = $('iosInstallModalBackdrop');
   if (!modal) return;
   modal.style.display = 'none';
-  document.body.style.overflow = '';
+  popModalHistory('iosInstall', fromPopstate);
 }
 
 function initPwaInstallSystem() {
@@ -1835,6 +1958,7 @@ async function bootSystem() {
   setInterval(updateClock, 1000);
   updateClock();
   setupEventListeners();
+  initHistoryNavigation();
   initPwaInstallSystem();
   updateFilterUI();
 
