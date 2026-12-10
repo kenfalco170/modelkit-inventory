@@ -41,6 +41,7 @@ const LS_LAST_BACKUP = 'mmk_last_backup_at';
 const LS_CHANGES_SINCE_BACKUP = 'mmk_changes_since_backup';
 const LS_REMINDER_SNOOZE_UNTIL = 'mmk_reminder_snooze_until';
 const LS_PWA_INSTALL_DISMISSED = 'mmk_pwa_install_dismissed_until';
+const LS_COOKIE_CONSENT = 'mmk_cookie_consent';
 const PWA_INSTALL_DISMISS_DAYS = 7;
 
 // ─── APP STATE ────────────────────────────────────────────────────────────────
@@ -1715,6 +1716,56 @@ function initPwaInstallSystem() {
   });
 }
 
+// ─── GDPR COOKIE CONSENT BANNER & GOOGLE CONSENT MODE V2 ─────────────────────
+function applyCookieConsent(choice) {
+  const granted = (choice === 'granted');
+  if (typeof window.gtag === 'function') {
+    window.gtag('consent', 'update', {
+      analytics_storage: granted ? 'granted' : 'denied'
+    });
+  }
+}
+
+function showCookieConsentBanner() {
+  const banner = $('cookieConsentBanner');
+  if (banner) banner.style.display = '';
+}
+
+function hideCookieConsentBanner() {
+  const banner = $('cookieConsentBanner');
+  if (banner) banner.style.display = 'none';
+}
+
+function initCookieConsent() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(LS_COOKIE_CONSENT);
+  } catch {}
+
+  if (saved === 'granted' || saved === 'denied') {
+    applyCookieConsent(saved);
+    hideCookieConsentBanner();
+  } else {
+    showCookieConsentBanner();
+  }
+
+  $('btnCookieAccept')?.addEventListener('click', () => {
+    try { localStorage.setItem(LS_COOKIE_CONSENT, 'granted'); } catch {}
+    applyCookieConsent('granted');
+    hideCookieConsentBanner();
+  });
+
+  $('btnCookieReject')?.addEventListener('click', () => {
+    try { localStorage.setItem(LS_COOKIE_CONSENT, 'denied'); } catch {}
+    applyCookieConsent('denied');
+    hideCookieConsentBanner();
+  });
+
+  $('btnManageCookies')?.addEventListener('click', () => {
+    showCookieConsentBanner();
+  });
+}
+
 // ─── EVENT LISTENERS ─────────────────────────────────────────────────────────
 function setupEventListeners() {
   // Filters & Sort
@@ -1959,6 +2010,7 @@ async function bootSystem() {
   updateClock();
   setupEventListeners();
   initHistoryNavigation();
+  initCookieConsent();
   initPwaInstallSystem();
   updateFilterUI();
 
