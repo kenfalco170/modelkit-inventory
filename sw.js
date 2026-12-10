@@ -1,5 +1,5 @@
 // Service Worker per mymodelkit — PWA 100% Offline-First (PC & Android)
-const CACHE_NAME = 'mymodelkit-offline-v16';
+const CACHE_NAME = 'mymodelkit-offline-v17';
 
 const CORE_ASSETS = [
   './',
@@ -73,9 +73,17 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
-      const networkFetch = fetch(req)
+  // Network-first per HTML, CSS e JS dell'app (aggiornamenti immediati online, fallback cache offline)
+  const isAppShell =
+    req.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js');
+
+  if (isAppShell) {
+    event.respondWith(
+      fetch(req)
         .then((response) => {
           if (response && response.status === 200 && response.type === 'basic') {
             const copy = response.clone();
@@ -83,20 +91,32 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => null);
+        .catch(() =>
+          caches.match(req, { ignoreSearch: true }).then((cached) => {
+            if (cached) return cached;
+            if (req.mode === 'navigate') {
+              return caches.match('./index.html', { ignoreSearch: true });
+            }
+            return new Response('Offline', { status: 503, statusText: 'Offline' });
+          })
+        )
+    );
+    return;
+  }
 
-      if (cached) {
-        event.waitUntil(networkFetch);
-        return cached;
-      }
-
-      return networkFetch.then((res) => {
-        if (res) return res;
-        if (req.mode === 'navigate') {
-          return caches.match('./index.html', { ignoreSearch: true });
-        }
-        return new Response('Offline', { status: 503, statusText: 'Offline' });
-      });
+  // Cache-first per font, icone e immagini statiche
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
+      if (cached) return cached;
+      return fetch(req)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => new Response('Offline', { status: 503, statusText: 'Offline' }));
     })
   );
 });

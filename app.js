@@ -1729,11 +1729,11 @@ function applyCookieConsent(choice) {
 function showCookieConsentBanner() {
   const banner = $('cookieConsentBanner');
   if (!banner) return;
-  banner.classList.remove('hidden', 'is-hidden');
+  banner.classList.remove('hidden', 'is-hidden', 'd-none');
   banner.style.setProperty('display', 'block', 'important');
   banner.style.setProperty('visibility', 'visible', 'important');
   banner.style.setProperty('opacity', '1', 'important');
-  banner.style.setProperty('z-index', '9999', 'important');
+  banner.style.setProperty('z-index', '99999', 'important');
 }
 
 function hideCookieConsentBanner() {
@@ -1773,8 +1773,12 @@ function initCookieConsent() {
     hideCookieConsentBanner();
   });
 
-  $('btnManageCookies')?.addEventListener('click', (e) => {
-    window.openCookieBanner(e);
+  // Delegated click listener garantito per #btnManageCookies
+  document.addEventListener('click', (e) => {
+    const trigger = e.target && e.target.closest ? e.target.closest('#btnManageCookies') : null;
+    if (trigger) {
+      window.openCookieBanner(e);
+    }
   });
 }
 
