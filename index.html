@@ -47,7 +47,7 @@
     </div>
     <div class="strip-right">
       <button type="button" class="header-guide-btn" id="btnHeaderGuide" title="Apri Guida all'uso" aria-haspopup="dialog" aria-controls="guideModalBackdrop">❓ GUIDA</button>
-      <button type="button" class="header-guide-btn" id="btnManageCookies" onclick="window.dispatchEvent(new Event('apri-banner-cookie'))" title="Gestisci preferenze cookie">🍪 GESTISCI COOKIE</button>
+      <button type="button" class="header-guide-btn" id="btnManageCookies" onclick="event.preventDefault(); event.stopPropagation(); window.dispatchEvent(new Event('apri-banner-cookie')); return false;" title="Gestisci preferenze cookie">🍪 GESTISCI COOKIE</button>
       <button type="button" class="header-guide-btn" id="btnHeaderSettings" title="Impostazioni, statistiche, spazio usato e backup">⚙️ IMPOSTAZIONI &amp; DATI</button>
     </div>
   </nav>
@@ -853,9 +853,12 @@
   </div>
   <script>
     (function () {
-      function forceShowCookieBanner() {
+      window.__mmkCookieBannerForcedOpen = false;
+
+      function forceShowCookieBanner(isManualOpen) {
         var b = document.getElementById('cookieConsentBanner');
         if (!b) return;
+        if (isManualOpen) window.__mmkCookieBannerForcedOpen = true;
         b.classList.remove('hidden', 'is-hidden', 'd-none');
         b.style.setProperty('position', 'fixed', 'important');
         b.style.setProperty('bottom', '14px', 'important');
@@ -864,7 +867,66 @@
         b.style.setProperty('visibility', 'visible', 'important');
         b.style.setProperty('opacity', '1', 'important');
       }
-      window.addEventListener('apri-banner-cookie', forceShowCookieBanner);
+
+      function forceHideCookieBanner(explicitUserChoice) {
+        if (window.__mmkCookieBannerForcedOpen && explicitUserChoice !== true) {
+          return;
+        }
+        if (explicitUserChoice === true) {
+          window.__mmkCookieBannerForcedOpen = false;
+        }
+        var b = document.getElementById('cookieConsentBanner');
+        if (!b) return;
+        b.style.setProperty('display', 'none', 'important');
+      }
+
+      function saveAndApplyCookieChoice(choice) {
+        try { localStorage.setItem('mmk_cookie_consent', choice); } catch (e) {}
+        if (typeof window.gtag === 'function') {
+          window.gtag('consent', 'update', {
+            analytics_storage: choice === 'granted' ? 'granted' : 'denied'
+          });
+        }
+        forceHideCookieBanner(true);
+      }
+
+      window.__mmkShowCookieBanner = forceShowCookieBanner;
+      window.__mmkHideCookieBanner = forceHideCookieBanner;
+
+      window.addEventListener('apri-banner-cookie', function () {
+        forceShowCookieBanner(true);
+      });
+
+      var btnAccept = document.getElementById('btnCookieAccept');
+      var btnReject = document.getElementById('btnCookieReject');
+      if (btnAccept) {
+        btnAccept.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          saveAndApplyCookieChoice('granted');
+        });
+      }
+      if (btnReject) {
+        btnReject.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          saveAndApplyCookieChoice('denied');
+        });
+      }
+
+      // Controllo iniziale una sola volta al caricamento (mai se aperto manualmente)
+      var saved = null;
+      try { saved = localStorage.getItem('mmk_cookie_consent'); } catch (e) {}
+      if (saved === 'granted' || saved === 'denied') {
+        if (typeof window.gtag === 'function') {
+          window.gtag('consent', 'update', {
+            analytics_storage: saved === 'granted' ? 'granted' : 'denied'
+          });
+        }
+        forceHideCookieBanner(false);
+      } else {
+        forceShowCookieBanner(false);
+      }
     })();
   </script>
 
@@ -927,7 +989,7 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=70"></script>
+  <script src="app.js?v=71"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

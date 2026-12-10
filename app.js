@@ -1717,59 +1717,10 @@ function initPwaInstallSystem() {
 }
 
 // ─── GDPR COOKIE CONSENT BANNER & GOOGLE CONSENT MODE V2 ─────────────────────
-function applyCookieConsent(choice) {
-  const granted = (choice === 'granted');
-  if (typeof window.gtag === 'function') {
-    window.gtag('consent', 'update', {
-      analytics_storage: granted ? 'granted' : 'denied'
-    });
-  }
-}
-
-function showCookieConsentBanner() {
-  const banner = $('cookieConsentBanner');
-  if (!banner) return;
-  banner.classList.remove('hidden', 'is-hidden', 'd-none');
-  banner.style.setProperty('position', 'fixed', 'important');
-  banner.style.setProperty('bottom', '14px', 'important');
-  banner.style.setProperty('display', 'block', 'important');
-  banner.style.setProperty('visibility', 'visible', 'important');
-  banner.style.setProperty('opacity', '1', 'important');
-  banner.style.setProperty('z-index', '999999', 'important');
-}
-
-function hideCookieConsentBanner() {
-  const banner = $('cookieConsentBanner');
-  if (!banner) return;
-  banner.style.setProperty('display', 'none', 'important');
-}
-
-window.addEventListener('apri-banner-cookie', showCookieConsentBanner);
-
+// Gestito in modo autonomo e sincrono dallo script inline subito dopo #cookieConsentBanner in index.html
+// per impedire qualsiasi race-condition o chiusura automatica.
 function initCookieConsent() {
-  let saved = null;
-  try {
-    saved = localStorage.getItem(LS_COOKIE_CONSENT);
-  } catch {}
-
-  if (saved === 'granted' || saved === 'denied') {
-    applyCookieConsent(saved);
-    hideCookieConsentBanner();
-  } else {
-    showCookieConsentBanner();
-  }
-
-  $('btnCookieAccept')?.addEventListener('click', () => {
-    try { localStorage.setItem(LS_COOKIE_CONSENT, 'granted'); } catch {}
-    applyCookieConsent('granted');
-    hideCookieConsentBanner();
-  });
-
-  $('btnCookieReject')?.addEventListener('click', () => {
-    try { localStorage.setItem(LS_COOKIE_CONSENT, 'denied'); } catch {}
-    applyCookieConsent('denied');
-    hideCookieConsentBanner();
-  });
+  // Nessuna chiusura automatica qui: la gestione è già attiva in index.html
 }
 
 // ─── EVENT LISTENERS ─────────────────────────────────────────────────────────
