@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=43">
+  <link rel="stylesheet" href="styles.css?v=44">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -211,16 +211,18 @@
         <!-- Action Buttons & Quick Views Bar -->
         <div class="deck-sub-bar">
           <div class="quick-view-group" role="group" aria-label="Filtri rapidi collezione">
-            <button type="button" class="quick-view-btn" id="btnViewWishlist" aria-pressed="false" title="Attiva/disattiva filtro Lista dei Desideri">
-              <span class="btn-icon">⭐</span> LISTA DESIDERI
-            </button>
             <button type="button" class="quick-view-btn active" id="btnViewMyModel" aria-pressed="true" title="Attiva/disattiva filtro My Model Kit (In possesso, In arrivo, In costruzione, Costruiti)">
               <span class="btn-icon">📦</span> MY MODEL KIT
             </button>
+            <button type="button" class="quick-view-btn" id="btnViewWishlist" aria-pressed="false" title="Attiva/disattiva filtro Lista dei Desideri">
+              <span class="btn-icon">⭐</span> LISTA DESIDERI
+            </button>
+            <button type="button" class="arcade-action-btn" id="btnPrintWishlist" title="Stampa la lista o crea PDF dei tuoi kit desiderati">
+              <span class="btn-icon">🖨️</span> STAMPA LISTA DESIDERI
+            </button>
           </div>
           <div class="action-buttons-group">
-            <button type="button" class="arcade-turbo-btn" id="btnHeaderNewModel">
-              <span class="turbo-led"></span>
+            <button type="button" class="arcade-action-btn" id="btnHeaderNewModel" title="Registra un nuovo modellino nel tuo archivio">
               + AGGIUNGI MODELLO
             </button>
             <button type="button" class="arcade-action-btn" id="btnExportJson" title="Esporta backup completo in formato ZIP (database + foto)">
@@ -289,14 +291,6 @@
       </div>
 
       <div class="dedicated-page-body">
-        <!-- Stampa Lista dei Desideri (in evidenza in alto) -->
-        <div class="settings-top-cta-bar">
-          <button type="button" class="arcade-turbo-btn settings-wishlist-btn" id="btnPrintWishlist">
-            🖨️ STAMPA LISTA DEI DESIDERI
-          </button>
-          <span class="settings-wishlist-desc">Stampa la lista o crea PDF dei tuoi kit desiderati</span>
-        </div>
-
         <div class="dedicated-cards-grid">
           <!-- Pannello Investment & Value -->
           <div id="valuationSection" class="gauge-pod-binnacle dedicated-card" style="margin: 0;">

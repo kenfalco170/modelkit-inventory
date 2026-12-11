@@ -5107,25 +5107,6 @@ button.footer-up-btn {
   flex-direction: column;
   gap: 20px;
 }
-.settings-top-cta-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.settings-wishlist-btn {
-  padding: 12px 22px;
-  font-size: 12.5px;
-  letter-spacing: 0.05em;
-  flex-shrink: 0;
-}
-.settings-wishlist-desc {
-  font-family: var(--font-body);
-  font-size: 13.5px;
-  color: #9DB5AA;
-  line-height: 1.4;
-}
 .dedicated-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5172,10 +5153,6 @@ button.footer-up-btn {
     padding: 12px 14px;
     gap: 12px;
   }
-  .settings-wishlist-btn {
-    width: 100%;
-    justify-content: center;
-  }
   .dedicated-guide-grid .guide-card {
     padding: 16px;
   }
@@ -5197,15 +5174,15 @@ button.footer-up-btn {
   gap: 8px;
   flex-wrap: wrap;
 }
-.quick-view-btn {
+.deck-sub-bar .quick-view-btn,
+.deck-sub-bar .arcade-action-btn,
+.deck-sub-bar .file-upload-label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 36px;
   padding: 8px 14px;
-  background: #11231D;
-  color: #F4F0E4;
-  border: 2px solid #2E4A40;
   border-radius: 10px;
   font-family: var(--font-body);
   font-size: 10px;
@@ -5213,8 +5190,13 @@ button.footer-up-btn {
   letter-spacing: 0.08em;
   line-height: 1.2;
   text-transform: uppercase;
-  cursor: pointer;
   white-space: nowrap;
+}
+.quick-view-btn {
+  background: #11231D;
+  color: #F4F0E4;
+  border: 2px solid #2E4A40;
+  cursor: pointer;
   box-shadow: 2px 2px 0 #07100D;
   transition: all 0.15s ease;
 }
@@ -5247,23 +5229,17 @@ button.footer-up-btn {
     align-items: stretch;
     gap: 10px;
   }
-  .quick-view-group {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .quick-view-btn {
-    width: 100%;
-    padding: 9px 10px;
-    font-size: 10.5px;
-  }
+  .quick-view-group,
   .deck-sub-bar .action-buttons-group {
     width: 100%;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: stretch;
+    gap: 8px;
   }
+  .quick-view-group > *,
   .deck-sub-bar .action-buttons-group > * {
-    flex: 1 1 auto;
+    flex: 1 1 140px;
     justify-content: center;
   }
 }
