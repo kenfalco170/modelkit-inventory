@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=41">
+  <link rel="stylesheet" href="styles.css?v=42">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -208,20 +208,28 @@
           </div>
         </div>
 
-        <!-- Action Buttons Bar -->
+        <!-- Action Buttons & Quick Views Bar -->
         <div class="deck-sub-bar">
-          <div class="action-buttons-group" style="width:100%; justify-content:flex-end;">
-            <button type="button" class="arcade-action-btn" id="btnExportJson" title="Esporta backup completo in formato ZIP (database + foto)">
-              <span class="btn-icon">💾</span> SALVA BACKUP
+          <div class="quick-view-group" role="group" aria-label="Viste rapide collezione">
+            <button type="button" class="quick-view-btn" id="btnViewWishlist" aria-pressed="false" title="Mostra solo i kit nella Lista dei Desideri">
+              <span class="btn-icon">⭐</span> LISTA DESIDERI
             </button>
-            <label class="arcade-action-btn file-upload-label" title="Importa backup (.zip o .json) con anteprima e scelta Unisci/Sostituisci">
-              <span class="btn-icon">📂</span> IMPORTA
-              <input type="file" id="importJsonInput" accept=".zip,.json,application/zip,application/json" style="display:none">
-            </label>
+            <button type="button" class="quick-view-btn active" id="btnViewMyModel" aria-pressed="true" title="Mostra i tuoi kit (In possesso, In arrivo, In costruzione, Costruiti)">
+              <span class="btn-icon">📦</span> MY MODEL
+            </button>
+          </div>
+          <div class="action-buttons-group">
             <button type="button" class="arcade-turbo-btn" id="btnHeaderNewModel">
               <span class="turbo-led"></span>
               + AGGIUNGI MODELLO
             </button>
+            <button type="button" class="arcade-action-btn" id="btnExportJson" title="Esporta backup completo in formato ZIP (database + foto)">
+              <span class="btn-icon">💾</span> SALVA BACKUP
+            </button>
+            <label class="arcade-action-btn file-upload-label" title="Importa backup (.zip o .json) con anteprima e scelta Unisci/Sostituisci">
+              <span class="btn-icon">📂</span> IMPORTA BACKUP
+              <input type="file" id="importJsonInput" accept=".zip,.json,application/zip,application/json" style="display:none">
+            </label>
           </div>
         </div>
 
@@ -1006,7 +1014,7 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=75"></script>
+  <script src="app.js?v=76"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

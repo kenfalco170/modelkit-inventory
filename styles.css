@@ -5180,6 +5180,92 @@ button.footer-up-btn {
     padding: 16px;
   }
 }
+
+/* =============================================================================
+   QUICK VIEW BAR (LISTA DESIDERI / MY MODEL + ACTION BUTTONS)
+   ============================================================================= */
+.deck-sub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.quick-view-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quick-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: #11231D;
+  color: #F4F0E4;
+  border: 2px solid #2E4A40;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #07100D;
+  transition: all 0.15s ease;
+}
+.quick-view-btn:hover {
+  border-color: #E3B23C;
+  color: #E3B23C;
+  transform: translateY(-1px);
+}
+.quick-view-btn.active {
+  background: #E3B23C;
+  color: #0F1F1A;
+  border-color: #E3B23C;
+  box-shadow: 3px 3px 0 #07100D;
+}
+.quick-view-btn.active:hover {
+  background: #ECC25A;
+  color: #0F1F1A;
+  border-color: #F4F0E4;
+}
+.deck-sub-bar .action-buttons-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 768px) {
+  .deck-sub-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .quick-view-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .quick-view-btn {
+    width: 100%;
+    padding: 9px 10px;
+    font-size: 10.5px;
+  }
+  .deck-sub-bar .action-buttons-group {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .deck-sub-bar .action-buttons-group > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
 @media (max-width: 480px) {
   .cookie-consent-actions {
     width: 100%;
