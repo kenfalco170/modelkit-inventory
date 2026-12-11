@@ -52,9 +52,10 @@ const SUPPORT_CONTACT = Object.freeze({
 let allModels = [];
 let primaryThumbMap = new Map();   // modelId -> { photoId, thumbUrl }
 let activeDetailUrls = [];         // ObjectURLs created for detail modal
-let filterStatus   = 'ALL';
-let activeQuickView = 'MY_MODEL'; // 'MY_MODEL' | 'DESIRED' | 'ALL'
-let filterScale    = 'ALL';
+let filterStatus     = 'ALL';
+let toggleMyModelKit = true;  // Toggle indipendente "My Model Kit"
+let toggleWishlist   = false; // Toggle indipendente "Lista desideri"
+let filterScale      = 'ALL';
 let filterCategory = 'ALL';
 let filterBrand    = 'ALL';
 let searchQuery    = '';
@@ -384,8 +385,12 @@ function getFilteredSorted() {
   const brandQ = (filterBrand && filterBrand !== 'ALL') ? filterBrand.trim().toLowerCase() : '';
 
   const list = allModels.filter(m => {
-    if (activeQuickView === 'DESIRED' && m.status !== 'DESIRED') return false;
-    if (activeQuickView === 'MY_MODEL' && !MY_MODEL_STATUSES.includes(m.status)) return false;
+    // Logica toggle indipendenti:
+    // - Solo My Model Kit attivo -> solo stati posseduti/in lavorazione/costruiti
+    // - Solo Lista desideri attivo -> solo DESIRED
+    // - Entrambi attivi oppure entrambi spenti -> mostra tutto il catalogo
+    if (toggleMyModelKit && !toggleWishlist && !MY_MODEL_STATUSES.includes(m.status)) return false;
+    if (toggleWishlist && !toggleMyModelKit && m.status !== 'DESIRED') return false;
     if (filterStatus !== 'ALL' && m.status !== filterStatus) return false;
     if (filterScale !== 'ALL') {
       const sNorm = normalizeScale(m.scale);
@@ -600,14 +605,12 @@ function updateFilterUI() {
   const btnViewWishlist = $('btnViewWishlist');
   const btnViewMyModel  = $('btnViewMyModel');
   if (btnViewWishlist) {
-    const isDes = (activeQuickView === 'DESIRED');
-    btnViewWishlist.classList.toggle('active', isDes);
-    btnViewWishlist.setAttribute('aria-pressed', isDes ? 'true' : 'false');
+    btnViewWishlist.classList.toggle('active', toggleWishlist);
+    btnViewWishlist.setAttribute('aria-pressed', toggleWishlist ? 'true' : 'false');
   }
   if (btnViewMyModel) {
-    const isMy = (activeQuickView === 'MY_MODEL');
-    btnViewMyModel.classList.toggle('active', isMy);
-    btnViewMyModel.setAttribute('aria-pressed', isMy ? 'true' : 'false');
+    btnViewMyModel.classList.toggle('active', toggleMyModelKit);
+    btnViewMyModel.setAttribute('aria-pressed', toggleMyModelKit ? 'true' : 'false');
   }
 
   const brandInput = $('brandFilterInput');
@@ -1794,16 +1797,18 @@ function initPwaInstallSystem() {
 
 // ─── EVENT LISTENERS ─────────────────────────────────────────────────────────
 function setupEventListeners() {
-  // Quick View Buttons (Lista Desideri / My Model)
+  // Independent Quick Toggle Buttons (Lista Desideri / My Model Kit)
   $('btnViewWishlist')?.addEventListener('click', () => {
-    activeQuickView = 'DESIRED';
-    filterStatus = 'ALL';
+    toggleWishlist = !toggleWishlist;
+    if (toggleWishlist && !toggleMyModelKit && filterStatus !== 'ALL' && filterStatus !== 'DESIRED') {
+      filterStatus = 'ALL';
+    }
     updateFilterUI();
     renderGrid();
   });
   $('btnViewMyModel')?.addEventListener('click', () => {
-    activeQuickView = 'MY_MODEL';
-    if (filterStatus !== 'ALL' && !MY_MODEL_STATUSES.includes(filterStatus)) {
+    toggleMyModelKit = !toggleMyModelKit;
+    if (toggleMyModelKit && !toggleWishlist && filterStatus !== 'ALL' && !MY_MODEL_STATUSES.includes(filterStatus)) {
       filterStatus = 'ALL';
     }
     updateFilterUI();
@@ -1814,11 +1819,14 @@ function setupEventListeners() {
   $('statusFilterSelect')?.addEventListener('change', (e) => {
     filterStatus = e.target.value;
     if (filterStatus === 'DESIRED') {
-      activeQuickView = 'DESIRED';
+      toggleWishlist = true;
+      toggleMyModelKit = false;
     } else if (MY_MODEL_STATUSES.includes(filterStatus)) {
-      activeQuickView = 'MY_MODEL';
+      toggleMyModelKit = true;
+      toggleWishlist = false;
     } else {
-      activeQuickView = 'ALL';
+      toggleMyModelKit = false;
+      toggleWishlist = false;
     }
     updateFilterUI();
     renderGrid();
@@ -1868,7 +1876,8 @@ function setupEventListeners() {
 
   $('btnResetFilters')?.addEventListener('click', () => {
     filterStatus = 'ALL';
-    activeQuickView = 'MY_MODEL';
+    toggleMyModelKit = true;
+    toggleWishlist = false;
     filterScale = 'ALL';
     filterCategory = 'ALL';
     filterBrand = 'ALL';

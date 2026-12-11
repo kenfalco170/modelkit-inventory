@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=42">
+  <link rel="stylesheet" href="styles.css?v=43">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -210,12 +210,12 @@
 
         <!-- Action Buttons & Quick Views Bar -->
         <div class="deck-sub-bar">
-          <div class="quick-view-group" role="group" aria-label="Viste rapide collezione">
-            <button type="button" class="quick-view-btn" id="btnViewWishlist" aria-pressed="false" title="Mostra solo i kit nella Lista dei Desideri">
+          <div class="quick-view-group" role="group" aria-label="Filtri rapidi collezione">
+            <button type="button" class="quick-view-btn" id="btnViewWishlist" aria-pressed="false" title="Attiva/disattiva filtro Lista dei Desideri">
               <span class="btn-icon">⭐</span> LISTA DESIDERI
             </button>
-            <button type="button" class="quick-view-btn active" id="btnViewMyModel" aria-pressed="true" title="Mostra i tuoi kit (In possesso, In arrivo, In costruzione, Costruiti)">
-              <span class="btn-icon">📦</span> MY MODEL
+            <button type="button" class="quick-view-btn active" id="btnViewMyModel" aria-pressed="true" title="Attiva/disattiva filtro My Model Kit (In possesso, In arrivo, In costruzione, Costruiti)">
+              <span class="btn-icon">📦</span> MY MODEL KIT
             </button>
           </div>
           <div class="action-buttons-group">
@@ -1014,7 +1014,7 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=76"></script>
+  <script src="app.js?v=77"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
