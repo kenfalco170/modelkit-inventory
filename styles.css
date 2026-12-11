@@ -5109,12 +5109,22 @@ button.footer-up-btn {
 }
 .settings-top-cta-bar {
   display: flex;
+  align-items: center;
   justify-content: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 .settings-wishlist-btn {
   padding: 12px 22px;
   font-size: 12.5px;
   letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+.settings-wishlist-desc {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: #9DB5AA;
+  line-height: 1.4;
 }
 .dedicated-cards-grid {
   display: grid;

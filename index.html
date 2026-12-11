@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=40">
+  <link rel="stylesheet" href="styles.css?v=41">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -274,7 +274,6 @@
     <!-- VISTA DEDICATA A SCHERMO INTERO: IMPOSTAZIONI & DATI (#/impostazioni) -->
     <section id="settingsPageView" class="dedicated-page-view" style="display: none;" aria-labelledby="settingsPageTitle">
       <div class="dedicated-page-header">
-        <button type="button" class="dedicated-back-btn" id="btnSettingsBack">← INDIETRO</button>
         <div class="dedicated-page-title-group">
           <span class="modal-tag">// LOCAL_STORAGE_CONTROL.01</span>
           <h1 id="settingsPageTitle" class="dedicated-page-title">IMPOSTAZIONI &amp; DATI</h1>
@@ -287,6 +286,7 @@
           <button type="button" class="arcade-turbo-btn settings-wishlist-btn" id="btnPrintWishlist">
             🖨️ STAMPA LISTA DEI DESIDERI
           </button>
+          <span class="settings-wishlist-desc">Stampa la lista o crea PDF dei tuoi kit desiderati</span>
         </div>
 
         <div class="dedicated-cards-grid">
@@ -408,6 +408,10 @@
           <a href="privacy.html" class="settings-privacy-link">
             🔒 INFORMATIVA PRIVACY &amp; DATI LOCALI
           </a>
+        </div>
+
+        <div class="dedicated-page-footer-cta">
+          <button type="button" class="arcade-turbo-btn" id="btnSettingsBackBottom">← TORNA ALL'INVENTARIO</button>
         </div>
       </div>
     </section>
@@ -1002,7 +1006,7 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=74"></script>
+  <script src="app.js?v=75"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

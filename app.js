@@ -1956,7 +1956,7 @@ function setupEventListeners() {
     }
   });
   $('btnHeaderSettings')?.addEventListener('click', () => navigateToPage('settings'));
-  $('btnSettingsBack')?.addEventListener('click', goBackFromPage);
+  $('btnSettingsBackBottom')?.addEventListener('click', () => navigateToPage('home'));
   $('btnHeaderGuide')?.addEventListener('click', () => navigateToPage('guide'));
   $('btnGuideBack')?.addEventListener('click', goBackFromPage);
   $('btnGuideBackBottom')?.addEventListener('click', () => navigateToPage('home'));
