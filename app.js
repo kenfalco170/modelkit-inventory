@@ -74,8 +74,9 @@ let activeWebcamStream = null;
 let deferredInstallPrompt = null;
 let pwaInstallMode = null; // 'chromium' | 'ios'
 
-// Browser History Navigation Stack (pushState / popstate)
-let modalHistoryStack = []; // [{ type: 'detail'|'edit'|'webcam'|'settings'|'import'|'guide'|'iosInstall', modelId?: number }]
+// Browser History & Dedicated Page Navigation Stack (pushState / popstate)
+let currentPage = 'home'; // 'home' | 'guide' | 'settings'
+let modalHistoryStack = []; // [{ type: 'detail'|'edit'|'webcam'|'import'|'iosInstall', modelId?: number }]
 let ignoreNextPopstates = 0;
 
 // Import Preview State
@@ -828,8 +829,6 @@ function closeAllModalsFromHistory() {
   closeWebcamModal(true);
   closeImportModal(true);
   closeIosInstallModal(true);
-  closeGuideModal(true);
-  closeSettingsModal(true);
   closeEditModal(true);
   closeDetailModal(true);
   syncBodyOverflow();
@@ -841,46 +840,121 @@ function closeAllModalsFromHistory() {
   }
 }
 
-function initHistoryNavigation() {
-  try {
-    window.history.replaceState({ mmkBase: true, depth: 0 }, '');
-  } catch {}
+function getPageFromHash() {
+  const h = String(window.location.hash || '').toLowerCase();
+  if (h === '#/guida' || h === '#guida') return 'guide';
+  if (h === '#/impostazioni' || h === '#impostazioni') return 'settings';
+  return 'home';
+}
 
-  window.addEventListener('popstate', () => {
+function getHashForPage(page) {
+  if (page === 'guide') return '#/guida';
+  if (page === 'settings') return '#/impostazioni';
+  return window.location.pathname + window.location.search;
+}
+
+function renderActivePage(page) {
+  currentPage = page;
+  const homeEl = $('homePageView');
+  const settingsEl = $('settingsPageView');
+  const guideEl = $('guidePageView');
+
+  if (homeEl) homeEl.style.display = (page === 'home') ? '' : 'none';
+  if (settingsEl) settingsEl.style.display = (page === 'settings') ? '' : 'none';
+  if (guideEl) guideEl.style.display = (page === 'guide') ? '' : 'none';
+
+  $('btnHeaderGuide')?.classList.toggle('is-active-nav', page === 'guide');
+  $('btnHeaderSettings')?.classList.toggle('is-active-nav', page === 'settings');
+
+  if (page === 'settings') {
+    refreshStats();
+    refreshStorageInfoPanel();
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function navigateToPage(page, push = true) {
+  // Chiude eventuali modali aperti visivamente prima di cambiare pagina
+  if (modalHistoryStack.length > 0) {
+    modalHistoryStack = [];
+    closeWebcamModal(true);
+    closeImportModal(true);
+    closeIosInstallModal(true);
+    closeEditModal(true);
+    closeDetailModal(true);
+    syncBodyOverflow();
+  }
+
+  const changed = (page !== currentPage);
+  renderActivePage(page);
+
+  if (push && changed) {
+    try {
+      window.history.pushState({ mmkPage: page, depth: 0 }, '', getHashForPage(page));
+    } catch (err) {
+      window.location.hash = (page === 'home') ? '' : `#/${page === 'guide' ? 'guida' : 'impostazioni'}`;
+    }
+  }
+}
+
+function goBackFromPage() {
+  if (window.history.length > 1 && window.history.state && window.history.state.mmkPage && window.history.state.mmkPage !== 'home') {
+    window.history.back();
+  } else {
+    navigateToPage('home', true);
+  }
+}
+
+function initHistoryNavigation() {
+  const initialPage = getPageFromHash();
+  try {
+    window.history.replaceState({ mmkPage: initialPage, depth: 0 }, '', getHashForPage(initialPage));
+  } catch {}
+  renderActivePage(initialPage);
+
+  window.addEventListener('hashchange', () => {
+    const hashPage = getPageFromHash();
+    if (hashPage !== currentPage && modalHistoryStack.length === 0) {
+      renderActivePage(hashPage);
+    }
+  });
+
+  window.addEventListener('popstate', (event) => {
     if (ignoreNextPopstates > 0) {
       ignoreNextPopstates--;
       return;
     }
-    if (modalHistoryStack.length === 0) return;
 
-    const closed = modalHistoryStack.pop();
-    if (!closed) return;
+    // 1. Se c'è un modale aperto (Dettagli, Modifica, Webcam, Import, iOS), chiude quello
+    if (modalHistoryStack.length > 0) {
+      const closed = modalHistoryStack.pop();
+      if (!closed) return;
 
-    switch (closed.type) {
-      case 'webcam':
-        closeWebcamModal(true);
-        break;
-      case 'iosInstall':
-        closeIosInstallModal(true);
-        break;
-      case 'import':
-        closeImportModal(true);
-        break;
-      case 'guide':
-        closeGuideModal(true);
-        break;
-      case 'settings':
-        closeSettingsModal(true);
-        break;
-      case 'edit':
-        closeEditModal(true);
-        restoreUnderlyingDetailIfAny();
-        break;
-      case 'detail':
-        closeDetailModal(true);
-        break;
+      switch (closed.type) {
+        case 'webcam':
+          closeWebcamModal(true);
+          break;
+        case 'iosInstall':
+          closeIosInstallModal(true);
+          break;
+        case 'import':
+          closeImportModal(true);
+          break;
+        case 'edit':
+          closeEditModal(true);
+          restoreUnderlyingDetailIfAny();
+          break;
+        case 'detail':
+          closeDetailModal(true);
+          break;
+      }
+      syncBodyOverflow();
+      return;
     }
-    syncBodyOverflow();
+
+    // 2. Altrimenti gestisce la navigazione tra pagine dedicate (Home / Guida / Impostazioni)
+    const statePage = event && event.state && event.state.mmkPage ? event.state.mmkPage : getPageFromHash();
+    renderActivePage(statePage);
   });
 }
 
@@ -1586,28 +1660,8 @@ async function executeImport(mode) {
   }
 }
 
-// ─── SETTINGS & GUIDE MODALS ─────────────────────────────────────────────────
-function openSettingsModal() {
-  refreshStats();
-  refreshStorageInfoPanel();
-  $('settingsModalBackdrop').style.display = '';
-  pushModalHistory('settings');
-}
-
-function closeSettingsModal(fromPopstate = false) {
-  $('settingsModalBackdrop').style.display = 'none';
-  popModalHistory('settings', fromPopstate);
-}
-
-function openGuideModal() {
-  $('guideModalBackdrop').style.display = '';
-  pushModalHistory('guide');
-}
-
-function closeGuideModal(fromPopstate = false) {
-  $('guideModalBackdrop').style.display = 'none';
-  popModalHistory('guide', fromPopstate);
-}
+// ─── DEDICATED PAGES (IMPOSTAZIONI & GUIDA) ──────────────────────────────────
+// Gestite tramite navigateToPage('settings' | 'guide' | 'home') e hash routing (#/impostazioni, #/guida).
 
 // ─── PWA INSTALL PROMPT (CHROMIUM ANDROID/DESKTOP & iOS SAFARI) ──────────────
 function isRunningStandalone() {
@@ -1893,13 +1947,20 @@ function setupEventListeners() {
     if (e.target === $('detailModalBackdrop')) closeDetailModal();
   });
 
-  // Settings Modal Events
-  $('btnHeaderSettings')?.addEventListener('click', openSettingsModal);
-  $('btnSettingsModalClose')?.addEventListener('click', closeSettingsModal);
-  $('btnSettingsCloseFooter')?.addEventListener('click', closeSettingsModal);
-  $('settingsModalBackdrop')?.addEventListener('click', (e) => {
-    if (e.target === $('settingsModalBackdrop')) closeSettingsModal();
+  // Dedicated Page Navigation Events (Home / Impostazioni & Dati / Guida)
+  $('btnHeaderHome')?.addEventListener('click', () => navigateToPage('home'));
+  $('btnHeaderHome')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      navigateToPage('home');
+    }
   });
+  $('btnHeaderSettings')?.addEventListener('click', () => navigateToPage('settings'));
+  $('btnSettingsBack')?.addEventListener('click', goBackFromPage);
+  $('btnHeaderGuide')?.addEventListener('click', () => navigateToPage('guide'));
+  $('btnGuideBack')?.addEventListener('click', goBackFromPage);
+  $('btnGuideBackBottom')?.addEventListener('click', () => navigateToPage('home'));
+
   $('btnPrintWishlist')?.addEventListener('click', printWishlistReport);
   $('btnRequestPersist')?.addEventListener('click', async () => {
     const res = await window.ModelKitStorage.requestPersistence();
@@ -1919,7 +1980,6 @@ function setupEventListeners() {
   });
 
   $('btnSettingsImportTrigger')?.addEventListener('click', () => {
-    closeSettingsModal();
     $('importJsonInput')?.click();
   });
 
@@ -1938,24 +1998,14 @@ function setupEventListeners() {
   $('btnImportMerge')?.addEventListener('click', () => executeImport('merge'));
   $('btnImportReplace')?.addEventListener('click', () => executeImport('replace'));
 
-  // Guide Modal
-  $('btnHeaderGuide')?.addEventListener('click', openGuideModal);
-  $('btnGuideClose')?.addEventListener('click', closeGuideModal);
-  $('btnGuideCloseFooter')?.addEventListener('click', closeGuideModal);
-  $('guideModalBackdrop')?.addEventListener('click', (e) => {
-    if (e.target === $('guideModalBackdrop')) closeGuideModal();
-  });
-
-  // Escape Key
+  // Escape Key (chiude i modali residui)
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if ($('iosInstallModalBackdrop')?.style.display !== 'none') closeIosInstallModal();
     else if ($('webcamModalBackdrop')?.style.display !== 'none') closeWebcamModal();
     else if ($('importModalBackdrop')?.style.display !== 'none') closeImportModal();
-    else if ($('guideModalBackdrop')?.style.display !== 'none') closeGuideModal();
     else if ($('modelModalBackdrop')?.style.display !== 'none') closeEditModal();
     else if ($('detailModalBackdrop')?.style.display !== 'none') closeDetailModal();
-    else if ($('settingsModalBackdrop')?.style.display !== 'none') closeSettingsModal();
   });
 }
 

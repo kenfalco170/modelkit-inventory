@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=39">
+  <link rel="stylesheet" href="styles.css?v=40">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -39,16 +39,16 @@
 <body class="">
   <!-- Sticky Top Utility Bar (sempre visibile durante lo scorrimento) -->
   <nav class="sticky-top-bar" aria-label="Barra impostazioni e stato">
-    <div class="strip-left">
+    <div class="strip-left" id="btnHeaderHome" role="button" tabindex="0" title="Torna alla Home" style="cursor: pointer;">
       <span class="vfd-indicator active-dot"></span>
       <span class="telemetry-label">MYMODELKIT // ARCHIVIO LOCALE</span>
       <span class="vfd-divider">|</span>
       <span class="telemetry-sub" id="clockTelemetry">TIME: --:--:--</span>
     </div>
     <div class="strip-right">
-      <button type="button" class="header-guide-btn" id="btnHeaderGuide" title="Apri Guida all'uso" aria-haspopup="dialog" aria-controls="guideModalBackdrop">❓ GUIDA</button>
+      <button type="button" class="header-guide-btn" id="btnHeaderGuide" title="Apri pagina Guida all'uso">❓ GUIDA</button>
       <button type="button" class="header-guide-btn" id="btnManageCookies" onclick="if(window.openMmkCookieBar){window.openMmkCookieBar(event);}return false;" title="Gestisci preferenze cookie">🍪 GESTISCI COOKIE</button>
-      <button type="button" class="header-guide-btn" id="btnHeaderSettings" title="Impostazioni, statistiche, spazio usato e backup">⚙️ IMPOSTAZIONI &amp; DATI</button>
+      <button type="button" class="header-guide-btn" id="btnHeaderSettings" title="Apri pagina Impostazioni, statistiche, spazio usato e backup">⚙️ IMPOSTAZIONI &amp; DATI</button>
     </div>
   </nav>
 
@@ -66,6 +66,8 @@
   <!-- Main Cockpit Application Frame -->
   <div class="cockpit-chassis" id="top">
 
+    <!-- VISTA PRINCIPALE: HOME / INVENTARIO -->
+    <div id="homePageView">
     <!-- Vintage 70s-80s Model Kit Box Header -->
     <header class="binnacle-header">
       <div class="cockpit-title-bar">
@@ -267,6 +269,220 @@
         </div>
       </div>
     </main>
+    </div> <!-- /#homePageView -->
+
+    <!-- VISTA DEDICATA A SCHERMO INTERO: IMPOSTAZIONI & DATI (#/impostazioni) -->
+    <section id="settingsPageView" class="dedicated-page-view" style="display: none;" aria-labelledby="settingsPageTitle">
+      <div class="dedicated-page-header">
+        <button type="button" class="dedicated-back-btn" id="btnSettingsBack">← INDIETRO</button>
+        <div class="dedicated-page-title-group">
+          <span class="modal-tag">// LOCAL_STORAGE_CONTROL.01</span>
+          <h1 id="settingsPageTitle" class="dedicated-page-title">IMPOSTAZIONI &amp; DATI</h1>
+        </div>
+      </div>
+
+      <div class="dedicated-page-body">
+        <!-- Stampa Lista dei Desideri (in evidenza in alto) -->
+        <div class="settings-top-cta-bar">
+          <button type="button" class="arcade-turbo-btn settings-wishlist-btn" id="btnPrintWishlist">
+            🖨️ STAMPA LISTA DEI DESIDERI
+          </button>
+        </div>
+
+        <div class="dedicated-cards-grid">
+          <!-- Pannello Investment & Value -->
+          <div id="valuationSection" class="gauge-pod-binnacle dedicated-card" style="margin: 0;">
+            <div class="binnacle-header-strip">
+              <span class="strip-tag">// BOOST_VALUATION.03</span>
+              <span class="strip-status">INVESTMENT &amp; VALUE</span>
+            </div>
+            <div class="gauge-well aux-well" style="padding: 16px; gap: 12px;">
+              <div class="dual-telemetry-cluster">
+                <div class="telem-block">
+                  <span class="telem-title">SPESA ACQUISTO</span>
+                  <div class="vfd-display-box dim-box">
+                    <span class="vfd-prefix">€</span>
+                    <span class="vfd-value" id="valPurchaseTotal">0.00</span>
+                  </div>
+                </div>
+                <div class="telem-block">
+                  <span class="telem-title">VALORE STIMATO</span>
+                  <div class="vfd-display-box">
+                    <span class="vfd-prefix">€</span>
+                    <span class="vfd-value" id="valEstimatedTotal">0.00</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Turbo Boost Bar Indicator -->
+              <div class="boost-meter-container">
+                <div class="boost-header">
+                  <span>TURBO BOOST // WIP RATIO</span>
+                  <span id="boostRatioText">0.0 BAR</span>
+                </div>
+                <div class="boost-track">
+                  <div class="boost-fill" id="boostFillBar" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <!-- Quick Scale Distribution Pills -->
+              <div class="scale-pills-row" id="scaleDistributionPills">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Pannello Archiviazione Locale & Spazio Usato -->
+          <div class="gauge-pod-binnacle storage-stats-card dedicated-card" style="margin: 0;">
+            <div class="binnacle-header-strip">
+              <span class="strip-tag">// INDEXED_DB_STORAGE</span>
+              <span class="storage-persist-badge" id="storagePersistBadge">VERIFICA...</span>
+            </div>
+            <div class="storage-stats-body">
+              <div class="storage-metrics-row">
+                <div class="storage-metric-pill">
+                  <span class="storage-metric-label">KIT IN ARCHIVIO</span>
+                  <strong id="storageModelsCount">0</strong>
+                </div>
+                <div class="storage-metric-pill">
+                  <span class="storage-metric-label">FOTO SALVATE</span>
+                  <strong id="storagePhotosCount">0</strong>
+                </div>
+                <div class="storage-metric-pill">
+                  <span class="storage-metric-label">SPAZIO USATO</span>
+                  <strong id="storageUsedText">--</strong>
+                </div>
+              </div>
+              <div class="boost-track" style="margin-top: 6px;">
+                <div class="boost-fill" id="storageQuotaBarFill" style="width: 0%;"></div>
+              </div>
+              <div class="storage-footer-row">
+                <span class="storage-quota-sub" id="storageQuotaSub">Quota browser: --</span>
+                <button type="button" class="btn-micro" id="btnRequestPersist" style="display: none;">🔒 ATTIVA PERSISTENZA</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pannello Backup & Ripristino ZIP -->
+          <div class="gauge-pod-binnacle storage-stats-card dedicated-card" style="margin: 0;">
+            <div class="binnacle-header-strip">
+              <span class="strip-tag">// BACKUP_ZIP_ARCHIVE</span>
+              <span class="strip-status" id="lastBackupInfoText">NESSUN BACKUP</span>
+            </div>
+            <div class="storage-stats-body">
+              <p class="settings-backup-desc">
+                Salva un unico file <strong>.zip</strong> con il database JSON e tutte le tue foto. Funziona in modo identico su PC e Android.
+              </p>
+              <div class="settings-backup-actions">
+                <button type="button" class="arcade-turbo-btn" id="btnSettingsExportZip" style="flex: 1; justify-content: center;">
+                  💾 SALVA BACKUP (.ZIP)
+                </button>
+                <button type="button" class="arcade-action-btn" id="btnSettingsImportTrigger" style="flex: 1; justify-content: center;">
+                  📂 IMPORTA BACKUP
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pannello Contatti & Supporto -->
+          <div class="gauge-pod-binnacle storage-stats-card dedicated-card" style="margin: 0;">
+            <div class="binnacle-header-strip">
+              <span class="strip-tag">// SUPPORT_CONTACT</span>
+              <span class="strip-status">CONTATTI &amp; SUPPORTO</span>
+            </div>
+            <div class="storage-stats-body">
+              <div class="settings-support-row">
+                <p class="settings-backup-desc" id="settingsSupportLabel">
+                  Per domande, segnalazioni o suggerimenti:
+                </p>
+                <a href="mailto:info@mymodelkit.it" class="settings-support-email" id="settingsSupportEmailLink">
+                  <span aria-hidden="true">✉️</span>
+                  <span id="settingsSupportEmailText">info@mymodelkit.it</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-privacy-row">
+          <a href="privacy.html" class="settings-privacy-link">
+            🔒 INFORMATIVA PRIVACY &amp; DATI LOCALI
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA DEDICATA A SCHERMO INTERO: GUIDA ALL'USO (#/guida) -->
+    <section id="guidePageView" class="dedicated-page-view" style="display: none;" aria-labelledby="guidePageTitle">
+      <div class="dedicated-page-header">
+        <button type="button" class="dedicated-back-btn" id="btnGuideBack">← INDIETRO</button>
+        <div class="dedicated-page-title-group">
+          <span class="modal-tag">MYMODELKIT // MANUALE D'USO</span>
+          <h1 id="guidePageTitle" class="dedicated-page-title">GUIDA ALL'USO</h1>
+        </div>
+      </div>
+
+      <div class="dedicated-page-body">
+        <div class="dedicated-guide-grid">
+          <!-- Sezione 1 -->
+          <section class="guide-card">
+            <div class="guide-card-header">
+              <span class="guide-card-icon" aria-hidden="true">📘</span>
+              <h4>1. App 100% Locale &amp; Offline</h4>
+            </div>
+            <p class="guide-card-lead">
+              <strong>mymodelkit</strong> è il tuo scaffale digitale per catalogare i kit di modellismo statico (auto, moto, Formula 1, rally, aerei e mezzi militari nelle scale <strong>1:12, 1:20, 1:24, 1:32, 1:35, 1:48 e 1:72</strong>) direttamente sul tuo dispositivo, senza account, senza server e utilizzabile anche senza connessione internet.
+            </p>
+            <ul class="guide-list">
+              <li><strong>Catalogo testuale precaricato:</strong> al primo avvio trovi già pronti i riferimenti di centinaia di kit (marca, scala, codice, modello) con segnaposto in stile scatola vintage.</li>
+              <li><strong>Pieno controllo locale:</strong> puoi aggiungere nuovi kit, modificare qualsiasi scheda, eliminare kit e aggiornare stato, prezzi, note e avanzamento <strong>WIP (0–100%)</strong>.</li>
+              <li><strong>Installabile come app (PWA):</strong> dal browser su PC o Android puoi installarla nella schermata Home e usarla completamente offline.</li>
+            </ul>
+          </section>
+
+          <!-- Sezione 2 -->
+          <section class="guide-card">
+            <div class="guide-card-header">
+              <span class="guide-card-icon" aria-hidden="true">📷</span>
+              <h4>2. Le tue Foto</h4>
+            </div>
+            <ul class="guide-list">
+              <li><strong>Più foto per ogni kit:</strong> nella scheda di modifica puoi scattare foto con la fotocamera o caricarle dalla galleria, scegliere quale foto mostrare come <strong>Principale (★)</strong>, sostituirle o eliminarle.</li>
+              <li><strong>Ottimizzazione e privacy automatica:</strong> ogni foto viene ridimensionata automaticamente a max 1200 px, compressa per risparmiare spazio e ripulita dai metadati EXIF/GPS prima del salvataggio in IndexedDB.</li>
+            </ul>
+          </section>
+
+          <!-- Sezione 3 -->
+          <section class="guide-card">
+            <div class="guide-card-header">
+              <span class="guide-card-icon" aria-hidden="true">💾</span>
+              <h4>3. Backup &amp; Ripristino (.ZIP)</h4>
+            </div>
+            <ul class="guide-list">
+              <li><strong>Salva Backup:</strong> crea un unico file <code>mymodelkit-backup-AAAA-MM-GG.zip</code> contenente tutto il database JSON e tutte le tue foto. Su smartphone puoi condividerlo o salvarlo direttamente nel sistema.</li>
+              <li><strong>Importa con anteprima:</strong> scegli un file <code>.zip</code> (o <code>.json</code>) per vedere quanti kit e foto contiene e decidere se <strong>Unisci</strong> (mantiene i tuoi dati esistenti) oppure <strong>Sostituisci</strong> tutto.</li>
+              <li><strong>Lista dei Desideri &amp; Statistiche:</strong> nella pagina <em>⚙️ Impostazioni &amp; Dati</em> puoi stampare la tua Lista dei Desideri, controllare spesa/valore stimato e verificare lo spazio usato sul dispositivo.</li>
+            </ul>
+          </section>
+
+          <!-- Sezione 4 -->
+          <section class="guide-card guide-card-legal">
+            <div class="guide-card-header">
+              <span class="guide-card-icon" aria-hidden="true">🔒</span>
+              <h4>4. Privacy e Protezione dei Dati</h4>
+            </div>
+            <ul class="guide-list">
+              <li><strong>Nessun cloud, nessun tracciamento dei tuoi kit:</strong> i tuoi dati restano esclusivamente nel browser del tuo dispositivo. Consulta l'<a href="privacy.html" class="guide-email-link">Informativa Privacy</a> per tutti i dettagli.</li>
+              <li><strong>Attenzione alla pulizia del browser:</strong> se cancelli i dati dei siti dal browser senza aver salvato un backup <code>.zip</code>, i dati locali andranno persi. Salva un backup periodicamente!</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="dedicated-page-footer-cta">
+          <button type="button" class="arcade-turbo-btn" id="btnGuideBackBottom">← TORNA ALL'INVENTARIO</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Bottom Vintage Box Status Footer -->
     <footer class="cockpit-footer-bar">
@@ -581,149 +797,6 @@
     </div>
   </div>
 
-  <!-- Modal: Impostazioni, Statistiche, Spazio Usato e Backup Locale -->
-  <div class="modal-backdrop" id="settingsModalBackdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-    <div class="modal-console-window" style="max-width: 600px;">
-      <div class="modal-window-header">
-        <div class="modal-title-box">
-          <span class="modal-tag">// LOCAL_STORAGE_CONTROL.01</span>
-          <h3 id="settingsModalTitle">IMPOSTAZIONI &amp; ARCHIVIO LOCALE</h3>
-        </div>
-        <button type="button" class="modal-close-btn" id="btnSettingsModalClose">&times;</button>
-      </div>
-
-      <div class="settings-modal-body">
-        <!-- Stampa Lista dei Desideri (in evidenza in alto) -->
-        <button type="button" class="arcade-turbo-btn" id="btnPrintWishlist" style="width: 100%; justify-content: center; padding: 11px 16px; font-size: 12.5px; letter-spacing: 0.05em;">
-          🖨️ STAMPA LISTA DEI DESIDERI
-        </button>
-
-        <!-- Pannello Investment & Value -->
-        <div id="valuationSection" class="gauge-pod-binnacle" style="margin: 0;">
-          <div class="binnacle-header-strip">
-            <span class="strip-tag">// BOOST_VALUATION.03</span>
-            <span class="strip-status">INVESTMENT &amp; VALUE</span>
-          </div>
-          <div class="gauge-well aux-well" style="padding: 12px 14px; gap: 8px;">
-            <div class="dual-telemetry-cluster">
-              <div class="telem-block">
-                <span class="telem-title">SPESA ACQUISTO</span>
-                <div class="vfd-display-box dim-box">
-                  <span class="vfd-prefix">€</span>
-                  <span class="vfd-value" id="valPurchaseTotal">0.00</span>
-                </div>
-              </div>
-              <div class="telem-block">
-                <span class="telem-title">VALORE STIMATO</span>
-                <div class="vfd-display-box">
-                  <span class="vfd-prefix">€</span>
-                  <span class="vfd-value" id="valEstimatedTotal">0.00</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Turbo Boost Bar Indicator -->
-            <div class="boost-meter-container">
-              <div class="boost-header">
-                <span>TURBO BOOST // WIP RATIO</span>
-                <span id="boostRatioText">0.0 BAR</span>
-              </div>
-              <div class="boost-track">
-                <div class="boost-fill" id="boostFillBar" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <!-- Quick Scale Distribution Pills -->
-            <div class="scale-pills-row" id="scaleDistributionPills">
-              <!-- Populated dynamically -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Pannello Archiviazione Locale & Spazio Usato -->
-        <div class="gauge-pod-binnacle storage-stats-card" style="margin: 0;">
-          <div class="binnacle-header-strip">
-            <span class="strip-tag">// INDEXED_DB_STORAGE</span>
-            <span class="storage-persist-badge" id="storagePersistBadge">VERIFICA...</span>
-          </div>
-          <div class="storage-stats-body">
-            <div class="storage-metrics-row">
-              <div class="storage-metric-pill">
-                <span class="storage-metric-label">KIT IN ARCHIVIO</span>
-                <strong id="storageModelsCount">0</strong>
-              </div>
-              <div class="storage-metric-pill">
-                <span class="storage-metric-label">FOTO SALVATE</span>
-                <strong id="storagePhotosCount">0</strong>
-              </div>
-              <div class="storage-metric-pill">
-                <span class="storage-metric-label">SPAZIO USATO</span>
-                <strong id="storageUsedText">--</strong>
-              </div>
-            </div>
-            <div class="boost-track" style="margin-top: 4px;">
-              <div class="boost-fill" id="storageQuotaBarFill" style="width: 0%;"></div>
-            </div>
-            <div class="storage-footer-row">
-              <span class="storage-quota-sub" id="storageQuotaSub">Quota browser: --</span>
-              <button type="button" class="btn-micro" id="btnRequestPersist" style="display: none;">🔒 ATTIVA PERSISTENZA</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pannello Backup & Ripristino ZIP -->
-        <div class="gauge-pod-binnacle storage-stats-card" style="margin: 0;">
-          <div class="binnacle-header-strip">
-            <span class="strip-tag">// BACKUP_ZIP_ARCHIVE</span>
-            <span class="strip-status" id="lastBackupInfoText">NESSUN BACKUP</span>
-          </div>
-          <div class="storage-stats-body">
-            <p class="settings-backup-desc">
-              Salva un unico file <strong>.zip</strong> con il database JSON e tutte le tue foto. Funziona in modo identico su PC e Android.
-            </p>
-            <div class="settings-backup-actions">
-              <button type="button" class="arcade-turbo-btn" id="btnSettingsExportZip" style="flex: 1; justify-content: center;">
-                💾 SALVA BACKUP (.ZIP)
-              </button>
-              <button type="button" class="arcade-action-btn" id="btnSettingsImportTrigger" style="flex: 1; justify-content: center;">
-                📂 IMPORTA BACKUP
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pannello Contatti & Supporto -->
-        <div class="gauge-pod-binnacle storage-stats-card" style="margin: 0;">
-          <div class="binnacle-header-strip">
-            <span class="strip-tag">// SUPPORT_CONTACT</span>
-            <span class="strip-status">CONTATTI &amp; SUPPORTO</span>
-          </div>
-          <div class="storage-stats-body">
-            <div class="settings-support-row">
-              <p class="settings-backup-desc" id="settingsSupportLabel">
-                Per domande, segnalazioni o suggerimenti:
-              </p>
-              <a href="mailto:info@mymodelkit.it" class="settings-support-email" id="settingsSupportEmailLink">
-                <span aria-hidden="true">✉️</span>
-                <span id="settingsSupportEmailText">info@mymodelkit.it</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div class="settings-privacy-row">
-          <a href="privacy.html" class="settings-privacy-link">
-            🔒 INFORMATIVA PRIVACY &amp; DATI LOCALI
-          </a>
-        </div>
-      </div>
-
-      <div class="modal-footer-actions">
-        <button type="button" class="arcade-action-btn" id="btnSettingsCloseFooter">CHIUDI</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal: Anteprima Importazione Backup (Unisci o Sostituisci) -->
   <div class="modal-backdrop" id="importModalBackdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
     <div class="modal-console-window" style="max-width: 540px;">
@@ -760,78 +833,6 @@
 
       <div class="modal-footer-actions">
         <button type="button" class="arcade-action-btn" id="btnImportCancel">ANNULLA</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Guida all'uso -->
-  <div class="modal-backdrop" id="guideModalBackdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
-    <div class="modal-console-window detail-console">
-      <div class="modal-window-header">
-        <div class="modal-title-box">
-          <span class="modal-tag">MYMODELKIT // MANUALE D'USO</span>
-          <h3 id="guideModalTitle">GUIDA ALL'USO</h3>
-        </div>
-        <button type="button" class="modal-close-btn" id="btnGuideClose" aria-label="Chiudi guida">&times;</button>
-      </div>
-
-      <div class="detail-body-content guide-sections-stack">
-        <!-- Sezione 1 -->
-        <section class="guide-card">
-          <div class="guide-card-header">
-            <span class="guide-card-icon" aria-hidden="true">📘</span>
-            <h4>1. App 100% Locale &amp; Offline</h4>
-          </div>
-          <p class="guide-card-lead">
-            <strong>mymodelkit</strong> è il tuo scaffale digitale per catalogare i kit di modellismo statico (auto, moto, Formula 1, rally, aerei e mezzi militari nelle scale <strong>1:12, 1:20, 1:24, 1:32, 1:35, 1:48 e 1:72</strong>) direttamente sul tuo dispositivo, senza account, senza server e utilizzabile anche senza connessione internet.
-          </p>
-          <ul class="guide-list">
-            <li><strong>Catalogo testuale precaricato:</strong> al primo avvio trovi già pronti i riferimenti di centinaia di kit (marca, scala, codice, modello) con segnaposto in stile scatola vintage.</li>
-            <li><strong>Pieno controllo locale:</strong> puoi aggiungere nuovi kit, modificare qualsiasi scheda, eliminare kit e aggiornare stato, prezzi, note e avanzamento <strong>WIP (0–100%)</strong>.</li>
-            <li><strong>Installabile come app (PWA):</strong> dal browser su PC o Android puoi installarla nella schermata Home e usarla completamente offline.</li>
-          </ul>
-        </section>
-
-        <!-- Sezione 2 -->
-        <section class="guide-card">
-          <div class="guide-card-header">
-            <span class="guide-card-icon" aria-hidden="true">📷</span>
-            <h4>2. Le tue Foto</h4>
-          </div>
-          <ul class="guide-list">
-            <li><strong>Più foto per ogni kit:</strong> nella scheda di modifica puoi scattare foto con la fotocamera o caricarle dalla galleria, scegliere quale foto mostrare come <strong>Principale (⭐)</strong>, sostituirle o eliminarle.</li>
-            <li><strong>Ottimizzazione e privacy automatica:</strong> ogni foto viene ridimensionata automaticamente a max 1200 px, compressa per risparmiare spazio e ripulita dai metadati EXIF/GPS prima del salvataggio in IndexedDB.</li>
-          </ul>
-        </section>
-
-        <!-- Sezione 3 -->
-        <section class="guide-card">
-          <div class="guide-card-header">
-            <span class="guide-card-icon" aria-hidden="true">💾</span>
-            <h4>3. Backup &amp; Ripristino (.ZIP)</h4>
-          </div>
-          <ul class="guide-list">
-            <li><strong>Salva Backup:</strong> crea un unico file <code>mymodelkit-backup-AAAA-MM-GG.zip</code> contenente tutto il database JSON e tutte le tue foto. Su smartphone puoi condividerlo o salvarlo direttamente nel sistema.</li>
-            <li><strong>Importa con anteprima:</strong> scegli un file <code>.zip</code> (o <code>.json</code>) per vedere quanti kit e foto contiene e decidere se <strong>Unisci</strong> (mantiene i tuoi dati esistenti) oppure <strong>Sostituisci</strong> tutto.</li>
-            <li><strong>Lista dei Desideri &amp; Statistiche:</strong> dal menu <em>⚙️ Impostazioni &amp; Dati</em> in alto a destra puoi stampare la tua Lista dei Desideri, controllare spesa/valore stimato e verificare lo spazio usato sul dispositivo.</li>
-          </ul>
-        </section>
-
-        <!-- Sezione 4 -->
-        <section class="guide-card guide-card-legal">
-          <div class="guide-card-header">
-            <span class="guide-card-icon" aria-hidden="true">🔒</span>
-            <h4>4. Privacy e Protezione dei Dati</h4>
-          </div>
-          <ul class="guide-list">
-            <li><strong>Nessun cloud, nessun tracciamento:</strong> i tuoi dati restano esclusivamente nel browser del tuo dispositivo. Consulta l'<a href="privacy.html" class="guide-email-link">Informativa Privacy</a> per tutti i dettagli.</li>
-            <li><strong>Attenzione alla pulizia del browser:</strong> se cancelli i dati dei siti dal browser senza aver salvato un backup <code>.zip</code>, i dati locali andranno persi. Salva un backup periodicamente!</li>
-          </ul>
-        </section>
-      </div>
-
-      <div class="modal-footer-actions">
-        <button type="button" class="arcade-turbo-btn" id="btnGuideCloseFooter">✓ HO CAPITO</button>
       </div>
     </div>
   </div>
@@ -1001,7 +1002,7 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=73"></script>
+  <script src="app.js?v=74"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

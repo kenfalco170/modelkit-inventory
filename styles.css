@@ -5030,6 +5030,146 @@ button.footer-up-btn {
   position: relative;
   z-index: 25;
 }
+.header-guide-btn.is-active-nav {
+  background: #E3B23C;
+  color: #0F1F1A;
+  border-color: #E3B23C;
+  box-shadow: 3px 3px 0 #07100D;
+}
+
+/* =============================================================================
+   DEDICATED FULL-PAGE VIEWS: IMPOSTAZIONI & DATI (#/impostazioni) + GUIDA (#/guida)
+   ============================================================================= */
+.dedicated-page-view {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 18px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.dedicated-page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  background: #172B24;
+  border: 2px solid #2E4A40;
+  border-bottom: 4px solid #E3B23C;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #07100D;
+}
+.dedicated-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #0F1F1A;
+  color: #F4F0E4;
+  border: 2px solid #2E4A40;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #07100D;
+  transition: all 0.15s ease;
+}
+.dedicated-back-btn:hover {
+  background: #E3B23C;
+  color: #0F1F1A;
+  border-color: #E3B23C;
+  transform: translateY(-1px);
+}
+.dedicated-page-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dedicated-page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(20px, 3vw, 28px);
+  color: #F4F0E4;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+.dedicated-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.settings-top-cta-bar {
+  display: flex;
+  justify-content: flex-start;
+}
+.settings-wishlist-btn {
+  padding: 12px 22px;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+}
+.dedicated-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.dedicated-card {
+  display: flex;
+  flex-direction: column;
+}
+.dedicated-card > .storage-stats-body,
+.dedicated-card > .gauge-well {
+  flex: 1 1 auto;
+  justify-content: space-between;
+}
+.dedicated-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.dedicated-guide-grid .guide-card {
+  padding: 20px 22px;
+  gap: 12px;
+}
+.dedicated-page-footer-cta {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 4px;
+}
+@media (max-width: 820px) {
+  .dedicated-cards-grid,
+  .dedicated-guide-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .dedicated-page-view {
+    padding: 14px 12px 28px;
+    gap: 16px;
+  }
+  .dedicated-page-header {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .settings-wishlist-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .dedicated-guide-grid .guide-card {
+    padding: 16px;
+  }
+}
 @media (max-width: 480px) {
   .cookie-consent-actions {
     width: 100%;
