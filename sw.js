@@ -1,5 +1,5 @@
 // Service Worker per mymodelkit — PWA 100% Offline-First (PC & Android)
-const CACHE_NAME = 'mymodelkit-offline-v20';
+const CACHE_NAME = 'mymodelkit-offline-v21';
 
 const CORE_ASSETS = [
   './',

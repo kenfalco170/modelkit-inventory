@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=38">
+  <link rel="stylesheet" href="styles.css?v=39">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -692,6 +692,25 @@
           </div>
         </div>
 
+        <!-- Pannello Contatti & Supporto -->
+        <div class="gauge-pod-binnacle storage-stats-card" style="margin: 0;">
+          <div class="binnacle-header-strip">
+            <span class="strip-tag">// SUPPORT_CONTACT</span>
+            <span class="strip-status">CONTATTI &amp; SUPPORTO</span>
+          </div>
+          <div class="storage-stats-body">
+            <div class="settings-support-row">
+              <p class="settings-backup-desc" id="settingsSupportLabel">
+                Per domande, segnalazioni o suggerimenti:
+              </p>
+              <a href="mailto:info@mymodelkit.it" class="settings-support-email" id="settingsSupportEmailLink">
+                <span aria-hidden="true">✉️</span>
+                <span id="settingsSupportEmailText">info@mymodelkit.it</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
         <div class="settings-privacy-row">
           <a href="privacy.html" class="settings-privacy-link">
             🔒 INFORMATIVA PRIVACY &amp; DATI LOCALI
@@ -982,7 +1001,7 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=72"></script>
+  <script src="app.js?v=73"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

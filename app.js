@@ -42,6 +42,10 @@ const LS_CHANGES_SINCE_BACKUP = 'mmk_changes_since_backup';
 const LS_REMINDER_SNOOZE_UNTIL = 'mmk_reminder_snooze_until';
 const LS_PWA_INSTALL_DISMISSED = 'mmk_pwa_install_dismissed_until';
 const PWA_INSTALL_DISMISS_DAYS = 7;
+const SUPPORT_CONTACT = Object.freeze({
+  label: 'Per domande, segnalazioni o suggerimenti:',
+  email: 'info@mymodelkit.it'
+});
 
 // ─── APP STATE ────────────────────────────────────────────────────────────────
 let allModels = [];
@@ -1959,6 +1963,12 @@ function setupEventListeners() {
 async function bootSystem() {
   setInterval(updateClock, 1000);
   updateClock();
+  const supportLabelEl = $('settingsSupportLabel');
+  const supportEmailLinkEl = $('settingsSupportEmailLink');
+  const supportEmailTextEl = $('settingsSupportEmailText');
+  if (supportLabelEl) supportLabelEl.textContent = SUPPORT_CONTACT.label;
+  if (supportEmailLinkEl) supportEmailLinkEl.href = `mailto:${SUPPORT_CONTACT.email}`;
+  if (supportEmailTextEl) supportEmailTextEl.textContent = SUPPORT_CONTACT.email;
   setupEventListeners();
   initHistoryNavigation();
   initPwaInstallSystem();
