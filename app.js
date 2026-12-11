@@ -602,8 +602,9 @@ function updateFilterUI() {
     sortSel.value = sortKey;
     sortSel.classList.toggle('filter-active', sortKey !== 'kitCode');
   }
-  const btnViewWishlist = $('btnViewWishlist');
-  const btnViewMyModel  = $('btnViewMyModel');
+  const btnViewWishlist  = $('btnViewWishlist');
+  const btnViewMyModel   = $('btnViewMyModel');
+  const btnPrintWishlist = $('btnPrintWishlist');
   if (btnViewWishlist) {
     btnViewWishlist.classList.toggle('active', toggleWishlist);
     btnViewWishlist.setAttribute('aria-pressed', toggleWishlist ? 'true' : 'false');
@@ -611,6 +612,9 @@ function updateFilterUI() {
   if (btnViewMyModel) {
     btnViewMyModel.classList.toggle('active', toggleMyModelKit);
     btnViewMyModel.setAttribute('aria-pressed', toggleMyModelKit ? 'true' : 'false');
+  }
+  if (btnPrintWishlist) {
+    btnPrintWishlist.style.display = toggleWishlist ? '' : 'none';
   }
 
   const brandInput = $('brandFilterInput');
