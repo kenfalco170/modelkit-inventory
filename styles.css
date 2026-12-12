@@ -5243,6 +5243,138 @@ button.footer-up-btn {
     justify-content: center;
   }
 }
+
+/* =============================================================================
+   MOBILE ANDROID RESPONSIVE HARDENING (360px - 412px)
+   Modali scheda dettaglio, modifica e header compatto — ZERO overflow orizzontale
+   ============================================================================= */
+.modal-backdrop {
+  box-sizing: border-box;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+.modal-console-window,
+.modal-console-window.detail-console {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(860px, 100%);
+  min-width: 0;
+  overflow-x: hidden;
+}
+.modal-window-header {
+  gap: 10px;
+  min-width: 0;
+}
+.modal-title-box {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.modal-window-header h3 {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.modal-close-btn {
+  flex-shrink: 0;
+}
+.detail-body-content,
+.modal-form {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+.detail-photo-banner,
+.detail-photo-strip,
+.detail-info-grid,
+.detail-info-block,
+.detail-notes-block,
+.form-grid-layout,
+.form-column,
+.form-row-2,
+.form-group,
+.input-well,
+.wip-calibration-box,
+.photo-upload-binnacle {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+.detail-info-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+}
+.detail-info-value,
+.detail-notes-block {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.detail-photo-banner img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.pill-body {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.25;
+}
+.modal-footer-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .modal-backdrop {
+    padding: 8px;
+  }
+  .modal-console-window,
+  .modal-console-window.detail-console {
+    width: 100%;
+    max-width: 100%;
+  }
+  .form-grid-layout,
+  .form-row-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .detail-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .modal-footer-actions {
+    padding: 12px;
+    justify-content: stretch;
+  }
+  .modal-footer-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 430px) {
+  .modal-backdrop {
+    padding: 6px;
+  }
+  .detail-body-content,
+  .modal-form {
+    padding: 12px;
+    gap: 12px;
+  }
+  .detail-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .photo-action-btn {
+    min-width: 0;
+    flex: 1 1 120px;
+  }
+  .sticky-top-bar .header-guide-btn {
+    padding: 5px 9px;
+    min-height: 32px;
+    font-size: 10px;
+  }
+}
 @media (max-width: 480px) {
   .cookie-consent-actions {
     width: 100%;
