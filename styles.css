@@ -4728,6 +4728,150 @@ input[name="formStatus"]:checked + .status-radio-pill {
   color: #E3B23C;
 }
 
+/* Indicatore Versione & Cronologia Modifiche (Setup) */
+.settings-version-block {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #172B24;
+  border: 1.5px solid #2E4A40;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.settings-version-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 14px;
+}
+.settings-version-info {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #9DB5AA;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.settings-changelog-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  min-height: 30px;
+  max-width: 100%;
+  background: #0F1F1A;
+  border: 1px solid #2E4A40;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #E3B23C;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.settings-changelog-toggle:hover,
+.settings-changelog-toggle:focus-visible {
+  border-color: #E3B23C;
+  background: #11231D;
+  color: #F4F0E4;
+  outline: none;
+}
+.settings-changelog-chevron {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.settings-version-block.is-open .settings-changelog-chevron {
+  transform: rotate(180deg);
+}
+.settings-changelog-panel {
+  border-top: 1px solid #2E4A40;
+  background: #0F1F1A;
+  padding: 12px 14px;
+}
+.settings-changelog-panel[hidden] {
+  display: none;
+}
+.settings-changelog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.settings-changelog-entry + .settings-changelog-entry {
+  padding-top: 12px;
+  border-top: 1px dashed #2E4A40;
+}
+.settings-changelog-entry-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.settings-changelog-version {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgba(227, 178, 60, 0.14);
+  border: 1px solid rgba(227, 178, 60, 0.45);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: #E3B23C;
+  letter-spacing: 0.04em;
+}
+.settings-changelog-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #9DB5AA;
+  letter-spacing: 0.03em;
+}
+.settings-changelog-items {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #E8EFEA;
+  overflow-wrap: break-word;
+}
+.settings-changelog-items li::marker {
+  color: #E3B23C;
+}
+@media (max-width: 520px) {
+  .settings-version-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .settings-version-info {
+    font-size: 11px;
+  }
+  .settings-changelog-toggle {
+    width: 100%;
+    justify-content: space-between;
+    padding: 6px 10px;
+    min-height: 36px;
+  }
+  .settings-changelog-panel {
+    padding: 10px 12px;
+  }
+  .settings-changelog-items {
+    font-size: 12px;
+    padding-left: 16px;
+  }
+}
+
 /* Import Preview Modal */
 .import-preview-summary {
   background: #0F1F1A;

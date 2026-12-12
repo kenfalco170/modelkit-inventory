@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=45">
+  <link rel="stylesheet" href="styles.css?v=46">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -410,6 +410,28 @@
           <a href="privacy.html" class="settings-privacy-link">
             🔒 INFORMATIVA PRIVACY &amp; DATI LOCALI
           </a>
+        </div>
+
+        <!-- Indicatore Versione & Cronologia Modifiche -->
+        <div class="settings-version-block" id="settingsVersionBlock">
+          <div class="settings-version-bar">
+            <span class="settings-version-info" id="settingsVersionInfo">MyModelKit</span>
+            <button
+              type="button"
+              class="settings-changelog-toggle"
+              id="btnToggleChangelog"
+              aria-expanded="false"
+              aria-controls="settingsChangelogPanel"
+            >
+              <span>Vedi cronologia modifiche</span>
+              <span class="settings-changelog-chevron" aria-hidden="true">▾</span>
+            </button>
+          </div>
+          <div class="settings-changelog-panel" id="settingsChangelogPanel" hidden>
+            <div class="settings-changelog-list" id="settingsChangelogList">
+              <!-- Popolato dinamicamente da changelog.js -->
+            </div>
+          </div>
         </div>
 
         <div class="dedicated-page-footer-cta">
@@ -1008,7 +1030,8 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="app.js?v=78"></script>
+  <script src="changelog.js?v=1"></script>
+  <script src="app.js?v=79"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

@@ -893,6 +893,7 @@ function renderActivePage(page) {
   if (page === 'settings') {
     refreshStats();
     refreshStorageInfoPanel();
+    setChangelogOpen(false);
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -2011,6 +2012,11 @@ function setupEventListeners() {
   });
   $('btnHeaderSettings')?.addEventListener('click', () => navigateToPage('settings'));
   $('btnSettingsBackBottom')?.addEventListener('click', () => navigateToPage('home'));
+  $('btnToggleChangelog')?.addEventListener('click', () => {
+    const btn = $('btnToggleChangelog');
+    const isOpen = btn?.getAttribute('aria-expanded') === 'true';
+    setChangelogOpen(!isOpen);
+  });
   $('btnHeaderGuide')?.addEventListener('click', () => navigateToPage('guide'));
   $('btnGuideBack')?.addEventListener('click', goBackFromPage);
   $('btnGuideBackBottom')?.addEventListener('click', () => navigateToPage('home'));
@@ -2063,6 +2069,56 @@ function setupEventListeners() {
   });
 }
 
+// ─── CHANGELOG (PAGINA SETUP) ────────────────────────────────────────────────
+function setChangelogOpen(isOpen) {
+  const blockEl = $('settingsVersionBlock');
+  const btnEl = $('btnToggleChangelog');
+  const panelEl = $('settingsChangelogPanel');
+  if (!blockEl || !btnEl || !panelEl) return;
+  const open = Boolean(isOpen);
+  blockEl.classList.toggle('is-open', open);
+  btnEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+  panelEl.hidden = !open;
+}
+
+function initChangelogSection() {
+  const blockEl = $('settingsVersionBlock');
+  const infoEl = $('settingsVersionInfo');
+  const listEl = $('settingsChangelogList');
+  if (!blockEl || !infoEl || !listEl) return;
+
+  const entries = Array.isArray(window.APP_CHANGELOG) ? window.APP_CHANGELOG : [];
+  if (entries.length === 0) {
+    blockEl.style.display = 'none';
+    return;
+  }
+
+  const latest = entries[0];
+  const latestVersion = String(latest.version || '').trim();
+  const latestDate = String(latest.date || '').trim();
+  infoEl.textContent = `MyModelKit v${latestVersion} • Aggiornato il ${latestDate}`;
+
+  listEl.innerHTML = entries.map((entry) => {
+    const ver = escHtml(entry.version || '');
+    const date = escHtml(entry.date || '');
+    const items = Array.isArray(entry.changes) ? entry.changes : [];
+    const itemsHtml = items
+      .map((item) => `<li>${escHtml(item)}</li>`)
+      .join('');
+    return `
+      <article class="settings-changelog-entry">
+        <header class="settings-changelog-entry-header">
+          <span class="settings-changelog-version">v${ver}</span>
+          <span class="settings-changelog-date">${date}</span>
+        </header>
+        <ul class="settings-changelog-items">${itemsHtml}</ul>
+      </article>
+    `;
+  }).join('');
+
+  setChangelogOpen(false);
+}
+
 // ─── BOOT SEQUENCE ────────────────────────────────────────────────────────────
 async function bootSystem() {
   setInterval(updateClock, 1000);
@@ -2073,6 +2129,7 @@ async function bootSystem() {
   if (supportLabelEl) supportLabelEl.textContent = SUPPORT_CONTACT.label;
   if (supportEmailLinkEl) supportEmailLinkEl.href = `mailto:${SUPPORT_CONTACT.email}`;
   if (supportEmailTextEl) supportEmailTextEl.textContent = SUPPORT_CONTACT.email;
+  initChangelogSection();
   setupEventListeners();
   initHistoryNavigation();
   initPwaInstallSystem();
