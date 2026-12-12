@@ -104,6 +104,9 @@ html {
   font-size: 15px;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -111,7 +114,9 @@ body {
   background-color: #121917;
   color: var(--on-surface);
   min-height: 100vh;
+  max-width: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
   /* Sottile griglia millimetrica da tappetino da taglio per modellismo */
   background-image:
     linear-gradient(to right, rgba(167, 204, 189, 0.085) 1px, transparent 1px),
@@ -4367,7 +4372,8 @@ input[name="formStatus"]:checked + .status-radio-pill {
   font-family: var(--font-mono);
   font-weight: 700;
   text-decoration: underline;
-  word-break: break-all;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 .guide-email-link:hover {
   color: #F4F0E4;
@@ -5525,5 +5531,329 @@ button.footer-up-btn {
   }
   .cookie-consent-btn {
     flex: 1;
+    min-height: 42px;
+  }
+}
+
+/* =============================================================================
+   ANDROID SMARTPHONE RESPONSIVE AUDIT & OPTIMIZATION (360px - 412px & LANDSCAPE)
+   Zero horizontal overflow, 40-44px touch targets, balanced wrapping across all views
+   ============================================================================= */
+.sticky-top-bar,
+.cockpit-chassis,
+#homePageView,
+.binnacle-header,
+.cockpit-control-deck,
+.control-deck-frame,
+.models-inventory-section,
+.dedicated-page-view,
+.dedicated-page-header,
+.dedicated-page-body,
+.cockpit-footer-bar {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.deck-title-strip {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.telemetry-search-field {
+  min-width: 0;
+  width: 100%;
+}
+.guide-card,
+.guide-card-lead,
+.guide-list,
+.guide-list li {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.guide-card code {
+  display: inline;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(15, 31, 26, 0.75);
+  border: 1px solid #2E4A40;
+  color: #E3B23C;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.storage-metrics-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.storage-metric-pill {
+  min-width: 0;
+}
+.storage-metric-pill strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  /* Ripristina leggibilità dei pannelli nella pagina Setup (evita eredità micro-font) */
+  #settingsPageView .strip-tag {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  #settingsPageView .strip-status {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  #settingsPageView .vfd-display-box {
+    padding: 8px 10px;
+  }
+  #settingsPageView .vfd-prefix {
+    font-size: 13px;
+  }
+  #settingsPageView .vfd-value {
+    font-size: 18px;
+  }
+  #settingsPageView .boost-track {
+    height: 8px;
+  }
+  #settingsPageView .scale-pill {
+    font-size: 10.5px;
+    padding: 4px 8px;
+  }
+  #settingsPageView .dual-telemetry-cluster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .settings-backup-actions > button {
+    flex: 1 1 180px !important;
+    min-height: 44px;
+  }
+  .settings-support-email {
+    min-height: 42px;
+    padding: 8px 14px;
+  }
+  .settings-privacy-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 4px 10px;
+  }
+  .dedicated-back-btn {
+    min-height: 40px;
+    padding: 8px 16px;
+  }
+  .dedicated-page-footer-cta .arcade-turbo-btn {
+    min-height: 44px;
+  }
+  .cockpit-footer-bar {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .footer-cluster-left,
+  .footer-cluster-right {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .footer-up-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 4px 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cockpit-chassis {
+    padding: 12px 12px 28px;
+    gap: 16px;
+  }
+  /* Header sticky: wrapping pulito e area touch >= 40px */
+  .sticky-top-bar {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 6px 8px;
+  }
+  .sticky-top-bar .strip-left {
+    flex: 1 1 100%;
+    min-width: 0;
+    min-height: 32px;
+  }
+  .sticky-top-bar .strip-right {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sticky-top-bar .header-guide-btn {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  /* Filtri e barra ricerca: touch-friendly */
+  .telemetry-select,
+  .telemetry-input-well,
+  .telemetry-reset-btn {
+    min-height: 42px;
+  }
+  .telemetry-select {
+    font-size: 12.5px;
+  }
+  .telemetry-search-field {
+    font-size: 13px;
+  }
+  /* Barra azioni rapide catalogo: wrapping bilanciato senza troncamenti */
+  .deck-sub-bar .quick-view-btn,
+  .deck-sub-bar .arcade-action-btn,
+  .deck-sub-bar .file-upload-label {
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 10.5px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .quick-view-group > *,
+  .deck-sub-bar .action-buttons-group > * {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 130px;
+  }
+  /* Card azioni rapide */
+  .card-actions-row {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .card-actions-row .card-btn {
+    flex: 1 1 120px;
+    min-height: 40px;
+    justify-content: center;
+  }
+  /* Supporto PayPal */
+  .paypal-support-btn {
+    min-height: 42px;
+  }
+  /* Modali e form touch targets */
+  .modal-close-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .cockpit-input,
+  .select-styled {
+    min-height: 42px;
+    font-size: 14px;
+  }
+  .cockpit-textarea {
+    font-size: 14px;
+  }
+  .status-radio-pill .pill-body {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+  }
+  .photo-action-btn,
+  .detail-actions-row > button,
+  .modal-footer-actions > button {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 520px) {
+  .dedicated-page-view {
+    padding: 12px 10px 28px;
+    gap: 16px;
+  }
+  .dedicated-page-header {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .dedicated-page-footer-cta {
+    width: 100%;
+  }
+  .dedicated-page-footer-cta .arcade-turbo-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  /* Guida: lettura ariosa e confortevole su smartphone */
+  .dedicated-guide-grid .guide-card {
+    padding: 16px 15px;
+    gap: 12px;
+  }
+  .guide-card-header h4 {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .guide-card-lead,
+  .guide-list li {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .guide-list {
+    padding-left: 18px;
+    gap: 10px;
+  }
+  /* Setup: changelog toggle touch-friendly */
+  .settings-changelog-toggle {
+    min-height: 42px;
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 430px) {
+  .cockpit-chassis {
+    padding: 10px 10px 24px;
+  }
+  .brand-vintage-logo {
+    max-width: 100%;
+    height: auto;
+    max-height: 62px;
+  }
+  .sticky-top-bar .header-guide-btn {
+    min-height: 40px;
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .storage-metric-pill {
+    padding: 8px 6px;
+  }
+  .storage-metric-label {
+    font-size: 8.5px;
+  }
+  .storage-metric-pill strong {
+    font-size: 13px;
+  }
+  #settingsPageView .dual-telemetry-cluster {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* Smartphone in orientamento orizzontale (es. 800x360, 844x390) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .sticky-top-bar {
+    position: relative;
+  }
+  .modal-backdrop {
+    padding: 6px;
+  }
+  .modal-console-window {
+    max-height: 96dvh;
+  }
+  .modal-window-header {
+    padding: 8px 12px;
+  }
+  .detail-photo-banner {
+    max-height: 24vh;
+  }
+  .detail-photo-banner img {
+    max-height: 22vh;
+  }
+  .modal-footer-actions {
+    padding: 8px 12px;
   }
 }
