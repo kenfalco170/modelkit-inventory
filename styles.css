@@ -4493,7 +4493,7 @@ input[name="formStatus"]:checked + .status-radio-pill {
 }
 .photo-thumb-item {
   position: relative;
-  width: 96px;
+  width: 112px;
   flex-shrink: 0;
   background: #0F1F1A;
   border: 2px solid #2E4A40;
@@ -4501,6 +4501,9 @@ input[name="formStatus"]:checked + .status-radio-pill {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+.photo-thumb-item.is-selected {
+  border-color: #9DB5AA;
 }
 .photo-thumb-item.is-primary {
   border-color: #E3B23C;

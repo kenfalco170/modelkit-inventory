@@ -69,6 +69,7 @@ let editingId = null;
 let editPhotos = [];          // [{ id, isExisting, blob, thumbBlob, mimeType, previewUrl, isPrimary }]
 let deletedPhotoIds = [];     // existing photo IDs marked for deletion
 let replacingPhotoIndex = -1;
+let selectedEditPhotoIndex = 0;
 
 // Webcam capture stream (Desktop PC)
 let activeWebcamStream = null;
@@ -740,6 +741,7 @@ function clearEditPhotoStaging() {
   editPhotos = [];
   deletedPhotoIds = [];
   replacingPhotoIndex = -1;
+  selectedEditPhotoIndex = 0;
 }
 
 function getPreviewFallbackForForm() {
@@ -754,6 +756,7 @@ function getPreviewFallbackForForm() {
 function renderEditPhotoManager() {
   const previewImg = $('formPhotoPreview');
   const strip = $('formPhotosStrip');
+  const rotateBtn = $('btnRotateSelectedPhoto');
   if (!previewImg || !strip) return;
 
   if (editPhotos.length > 0) {
@@ -766,10 +769,18 @@ function renderEditPhotoManager() {
       }
     });
     if (!foundPrimary) editPhotos[0].isPrimary = true;
+    if (selectedEditPhotoIndex < 0 || selectedEditPhotoIndex >= editPhotos.length) {
+      selectedEditPhotoIndex = Math.max(0, editPhotos.findIndex(p => p.isPrimary));
+    }
+  } else {
+    selectedEditPhotoIndex = 0;
   }
 
-  const primary = editPhotos.find(p => p.isPrimary) || editPhotos[0];
-  previewImg.src = primary ? primary.previewUrl : getPreviewFallbackForForm();
+  const activePhoto = editPhotos[selectedEditPhotoIndex] || editPhotos.find(p => p.isPrimary) || editPhotos[0];
+  previewImg.src = activePhoto ? activePhoto.previewUrl : getPreviewFallbackForForm();
+  if (rotateBtn) {
+    rotateBtn.style.display = editPhotos.length > 0 ? '' : 'none';
+  }
 
   if (editPhotos.length === 0) {
     strip.innerHTML = '';
@@ -777,18 +788,44 @@ function renderEditPhotoManager() {
   }
 
   strip.innerHTML = editPhotos.map((p, idx) => `
-    <div class="photo-thumb-item ${p.isPrimary ? 'is-primary' : ''}">
+    <div class="photo-thumb-item ${p.isPrimary ? 'is-primary' : ''} ${idx === selectedEditPhotoIndex ? 'is-selected' : ''}">
       ${p.isPrimary ? '<span class="photo-primary-tag">★ PRINCIPALE</span>' : ''}
       <button type="button" class="photo-thumb-img-btn" data-photo-action="select" data-index="${idx}" title="Visualizza anteprima">
         <img src="${p.previewUrl}" alt="Foto ${idx + 1}">
       </button>
       <div class="photo-thumb-controls">
         <button type="button" class="photo-thumb-btn photo-star-btn ${p.isPrimary ? 'active-star' : ''}" data-photo-action="primary" data-index="${idx}" title="${p.isPrimary ? 'Foto principale attuale' : 'Imposta come foto principale'}" aria-pressed="${p.isPrimary ? 'true' : 'false'}">${p.isPrimary ? '★' : '☆'}</button>
+        <button type="button" class="photo-thumb-btn" data-photo-action="rotate" data-index="${idx}" title="Ruota foto di 90°">↻</button>
         <button type="button" class="photo-thumb-btn" data-photo-action="replace" data-index="${idx}" title="Sostituisci foto">🔄</button>
         <button type="button" class="photo-thumb-btn danger-btn" data-photo-action="delete" data-index="${idx}" title="Elimina foto">🗑️</button>
       </div>
     </div>
   `).join('');
+}
+
+async function rotateEditPhotoAt(idx) {
+  if (idx < 0 || idx >= editPhotos.length) return;
+  const target = editPhotos[idx];
+  const srcBlob = target.blob || (target.dataUrl ? window.ModelKitStorage.dataUrlToBlob(target.dataUrl) : null);
+  if (!srcBlob) return;
+  try {
+    const rotated = await window.ModelKitStorage.rotateImageBlob(srcBlob, 90);
+    if (target.previewUrl && target.previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(target.previewUrl);
+    }
+    target.blob = rotated.blob;
+    target.thumbBlob = rotated.thumbBlob;
+    target.dataUrl = rotated.dataUrl;
+    target.thumbDataUrl = rotated.thumbDataUrl;
+    target.mimeType = rotated.mimeType;
+    target.previewUrl = rotated.dataUrl || URL.createObjectURL(rotated.blob);
+    selectedEditPhotoIndex = idx;
+    renderEditPhotoManager();
+    showToast('↻ Foto ruotata di 90° (premi SALVA per confermare)', 'cyan');
+  } catch (err) {
+    console.error('Errore rotazione foto:', err);
+    showToast('Errore durante la rotazione della foto', 'error');
+  }
 }
 
 async function handleAddPhotoFiles(fileList) {
@@ -2139,6 +2176,11 @@ function setupEventListeners() {
     if (e.target === $('webcamModalBackdrop')) closeWebcamModal();
   });
   $('btnChoosePhoto')?.addEventListener('click', () => $('formPhotoFile')?.click());
+  $('btnRotateSelectedPhoto')?.addEventListener('click', () => {
+    if (editPhotos.length > 0) {
+      rotateEditPhotoAt(selectedEditPhotoIndex);
+    }
+  });
   $('formPhotoCamera')?.addEventListener('change', async (e) => {
     await handleAddPhotoFiles(e.target.files);
     e.target.value = '';
@@ -2164,12 +2206,15 @@ function setupEventListeners() {
     if (isNaN(idx) || idx < 0 || idx >= editPhotos.length) return;
 
     if (action === 'select') {
-      const previewImg = $('formPhotoPreview');
-      if (previewImg) previewImg.src = editPhotos[idx].previewUrl;
+      selectedEditPhotoIndex = idx;
+      renderEditPhotoManager();
     } else if (action === 'primary') {
       editPhotos.forEach((p, i) => { p.isPrimary = (i === idx); });
+      selectedEditPhotoIndex = idx;
       renderEditPhotoManager();
       showToast('★ Foto principale selezionata (premi SALVA per confermare)', 'cyan');
+    } else if (action === 'rotate') {
+      rotateEditPhotoAt(idx);
     } else if (action === 'replace') {
       replacingPhotoIndex = idx;
       $('formPhotoReplaceFile')?.click();

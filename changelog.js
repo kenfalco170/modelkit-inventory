@@ -6,6 +6,13 @@
 
 window.APP_CHANGELOG = [
   {
+    version: '1.5.0',
+    date: '13 Dic 2026',
+    changes: [
+      'Aggiunta la funzione per ruotare le foto di 90° direttamente nella scheda di modifica dei modellini (sia dal pulsante rapido "↻ Ruota 90°" che su ogni singola miniatura).'
+    ]
+  },
+  {
     version: '1.4.1',
     date: '13 Dic 2026',
     changes: [

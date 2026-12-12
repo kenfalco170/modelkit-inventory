@@ -353,6 +353,58 @@
     }
   }
 
+  /**
+   * Ruota un'immagine di `degrees` (multipli di 90° in senso orario),
+   * mantiene lato lungo max 1200px, rigenera Blob, Data URL Base64 e miniatura ~300px.
+   */
+  async function rotateImageBlob(fileOrBlob, degrees = 90, maxLongSide = 1200, thumbSide = 300, quality = 0.80) {
+    const img = await loadImageFromFileOrBlob(fileOrBlob);
+    const normDeg = ((degrees % 360) + 360) % 360;
+    const swap = (normDeg === 90 || normDeg === 270);
+    let srcW = img.naturalWidth || img.width;
+    let srcH = img.naturalHeight || img.height;
+    let outW = swap ? srcH : srcW;
+    let outH = swap ? srcW : srcH;
+
+    if (outW > maxLongSide || outH > maxLongSide) {
+      if (outW >= outH) {
+        outH = Math.max(1, Math.round((outH * maxLongSide) / outW));
+        outW = maxLongSide;
+      } else {
+        outW = Math.max(1, Math.round((outW * maxLongSide) / outH));
+        outH = maxLongSide;
+      }
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    ctx.translate(outW / 2, outH / 2);
+    ctx.rotate((normDeg * Math.PI) / 180);
+    const drawW = swap ? outH : outW;
+    const drawH = swap ? outW : outH;
+    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+
+    const mainRes = await canvasToBlob(canvas, quality);
+    const mainDataUrl = canvas.toDataURL('image/jpeg', quality);
+    const thumb = resizeToCanvas(canvas, thumbSide);
+    const thumbRes = await canvasToBlob(thumb.canvas, 0.78);
+    const thumbDataUrl = thumb.canvas.toDataURL('image/jpeg', 0.78);
+
+    return {
+      blob: mainRes.blob,
+      thumbBlob: thumbRes.blob,
+      dataUrl: mainDataUrl,
+      thumbDataUrl,
+      mimeType: mainRes.mimeType,
+      ext: mainRes.ext,
+      width: outW,
+      height: outH,
+      size: mainRes.blob ? mainRes.blob.size : 0
+    };
+  }
+
   async function requestPersistence() {
     let persisted = false;
     try {
@@ -400,6 +452,7 @@
     deletePhotosByModel,
     processImageFile,
     createThumbnailBlob,
+    rotateImageBlob,
     blobToDataUrl,
     dataUrlToBlob,
     isQuotaError,

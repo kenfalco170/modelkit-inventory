@@ -28,7 +28,7 @@
   <title>mymodelkit — Tutti i tuoi kit. Nessun doppione.</title>
   <!-- Local bundled fonts (100% offline, no external CDN) -->
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="styles.css?v=48">
+  <link rel="stylesheet" href="styles.css?v=49">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="mymodelkit-vintage-icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
@@ -717,12 +717,13 @@
                 <div class="photo-actions-row">
                   <button type="button" class="arcade-turbo-btn photo-action-btn" id="btnCameraPhoto">📷 SCATTA FOTO</button>
                   <button type="button" class="arcade-action-btn photo-action-btn" id="btnChoosePhoto">🖼️ GALLERIA</button>
+                  <button type="button" class="arcade-action-btn photo-action-btn" id="btnRotateSelectedPhoto" style="display:none;" title="Ruota la foto selezionata di 90° in senso orario">↻ RUOTA 90°</button>
                   <input type="file" id="formPhotoCamera" accept="image/*" capture="environment" style="display:none;">
                   <input type="file" id="formPhotoFile" accept="image/*" multiple style="display:none;">
                   <input type="file" id="formPhotoReplaceFile" accept="image/*" style="display:none;">
                 </div>
                 <div class="photo-gallery-strip" id="formPhotosStrip"></div>
-                <p class="photo-helper-note">Max 1200px, compressione automatica, metadati EXIF/GPS rimossi. Scegli la foto principale con ⭐.</p>
+                <p class="photo-helper-note">Max 1200px, compressione automatica, metadati EXIF/GPS rimossi. Usa ★ per la principale e ↻ per ruotare di 90°.</p>
               </div>
             </div>
 
@@ -1021,7 +1022,7 @@
   </div>
 
   <!-- Local Storage & ZIP Engine + Preloaded Text Catalogs (Zero External Runtime Dependencies) -->
-  <script src="storage.js?v=3"></script>
+  <script src="storage.js?v=4"></script>
   <script src="zip.js?v=1"></script>
   <script src="tamiya120.js?v=1"></script>
   <script src="tamiya124.js?v=2"></script>
@@ -1034,8 +1035,8 @@
   <script src="extra132.js?v=2"></script>
   <script src="extra135.js?v=2"></script>
   <script src="heller.js?v=1"></script>
-  <script src="changelog.js?v=2"></script>
-  <script src="app.js?v=82"></script>
+  <script src="changelog.js?v=3"></script>
+  <script src="app.js?v=83"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
