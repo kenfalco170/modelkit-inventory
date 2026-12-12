@@ -263,10 +263,29 @@ function collectPreloadedTextCatalogs() {
   return result;
 }
 
-// ─── PHOTO THUMBNAIL CACHE (OBJECT URLS) ─────────────────────────────────────
+// ─── PHOTO THUMBNAIL CACHE (DATA URL + OBJECT URL FALLBACK) ──────────────────
+function getPhotoDisplaySrc(photo, preferThumb = false, trackForRevoke = null) {
+  if (!photo) return '';
+  if (preferThumb && typeof photo.thumbDataUrl === 'string' && photo.thumbDataUrl.startsWith('data:image/')) {
+    return photo.thumbDataUrl;
+  }
+  if (typeof photo.dataUrl === 'string' && photo.dataUrl.startsWith('data:image/')) {
+    return photo.dataUrl;
+  }
+  const blob = preferThumb ? (photo.thumbBlob || photo.blob) : (photo.blob || photo.thumbBlob);
+  if (blob instanceof Blob) {
+    const url = URL.createObjectURL(blob);
+    if (Array.isArray(trackForRevoke)) trackForRevoke.push(url);
+    return url;
+  }
+  return '';
+}
+
 function clearPrimaryThumbCache() {
   for (const entry of primaryThumbMap.values()) {
-    if (entry && entry.thumbUrl) URL.revokeObjectURL(entry.thumbUrl);
+    if (entry && entry.thumbUrl && entry.thumbUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(entry.thumbUrl);
+    }
   }
   primaryThumbMap.clear();
 }
@@ -278,13 +297,14 @@ async function rebuildPrimaryThumbCache() {
   const byModel = new Map();
   for (const p of photos) {
     const mid = Number(p.modelId);
+    if (!Number.isFinite(mid)) continue;
     if (!byModel.has(mid)) byModel.set(mid, []);
     byModel.get(mid).push(p);
   }
   for (const [mid, list] of byModel.entries()) {
     const primary = list.find(p => p.isPrimary) || list[0];
-    if (primary && (primary.thumbBlob || primary.blob)) {
-      const thumbUrl = URL.createObjectURL(primary.thumbBlob || primary.blob);
+    const thumbUrl = getPhotoDisplaySrc(primary, true);
+    if (primary && thumbUrl) {
       primaryThumbMap.set(mid, { photoId: primary.id, thumbUrl, count: list.length });
     }
   }
@@ -293,14 +313,16 @@ async function rebuildPrimaryThumbCache() {
 async function refreshModelThumbInCache(modelId) {
   const mid = Number(modelId);
   const prev = primaryThumbMap.get(mid);
-  if (prev && prev.thumbUrl) URL.revokeObjectURL(prev.thumbUrl);
+  if (prev && prev.thumbUrl && prev.thumbUrl.startsWith('blob:')) {
+    URL.revokeObjectURL(prev.thumbUrl);
+  }
   primaryThumbMap.delete(mid);
 
   const list = await window.ModelKitStorage.listPhotos(mid);
   if (list.length > 0) {
     const primary = list.find(p => p.isPrimary) || list[0];
-    if (primary && (primary.thumbBlob || primary.blob)) {
-      const thumbUrl = URL.createObjectURL(primary.thumbBlob || primary.blob);
+    const thumbUrl = getPhotoDisplaySrc(primary, true);
+    if (primary && thumbUrl) {
       primaryThumbMap.set(mid, { photoId: primary.id, thumbUrl, count: list.length });
     }
   }
@@ -713,7 +735,7 @@ async function refreshStorageInfoPanel() {
 // ─── MULTI-PHOTO MANAGER (EDIT MODAL) ────────────────────────────────────────
 function clearEditPhotoStaging() {
   for (const p of editPhotos) {
-    if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
+    if (p.previewUrl && p.previewUrl.startsWith('blob:')) URL.revokeObjectURL(p.previewUrl);
   }
   editPhotos = [];
   deletedPhotoIds = [];
@@ -775,12 +797,14 @@ async function handleAddPhotoFiles(fileList) {
     if (file.type && !file.type.startsWith('image/')) continue;
     try {
       const processed = await window.ModelKitStorage.processImageFile(file);
-      const previewUrl = URL.createObjectURL(processed.blob);
+      const previewUrl = processed.dataUrl || URL.createObjectURL(processed.blob);
       editPhotos.push({
         id: null,
         isExisting: false,
         blob: processed.blob,
         thumbBlob: processed.thumbBlob,
+        dataUrl: processed.dataUrl,
+        thumbDataUrl: processed.thumbDataUrl,
         mimeType: processed.mimeType,
         previewUrl,
         isPrimary: editPhotos.length === 0
@@ -1060,14 +1084,16 @@ async function handleReplacePhotoFile(file) {
     if (old.isExisting && old.id) {
       deletedPhotoIds.push(old.id);
     }
-    if (old.previewUrl) URL.revokeObjectURL(old.previewUrl);
+    if (old.previewUrl && old.previewUrl.startsWith('blob:')) URL.revokeObjectURL(old.previewUrl);
     editPhotos[replacingPhotoIndex] = {
       id: null,
       isExisting: false,
       blob: processed.blob,
       thumbBlob: processed.thumbBlob,
+      dataUrl: processed.dataUrl,
+      thumbDataUrl: processed.thumbDataUrl,
       mimeType: processed.mimeType,
-      previewUrl: URL.createObjectURL(processed.blob),
+      previewUrl: processed.dataUrl || URL.createObjectURL(processed.blob),
       isPrimary: old.isPrimary
     };
     renderEditPhotoManager();
@@ -1139,10 +1165,12 @@ async function openEditModelModal(model) {
       isExisting: true,
       blob: p.blob,
       thumbBlob: p.thumbBlob,
+      dataUrl: p.dataUrl || '',
+      thumbDataUrl: p.thumbDataUrl || '',
       mimeType: p.mimeType,
-      previewUrl: URL.createObjectURL(p.blob || p.thumbBlob),
+      previewUrl: getPhotoDisplaySrc(p, false),
       isPrimary: Boolean(p.isPrimary)
-    }));
+    })).filter(p => Boolean(p.previewUrl));
   } catch (err) {
     console.warn('Errore caricamento foto modello:', err);
   }
@@ -1219,6 +1247,8 @@ async function handleFormSubmit(e) {
         modelId: model.id,
         blob: p.blob,
         thumbBlob: p.thumbBlob,
+        dataUrl: p.dataUrl,
+        thumbDataUrl: p.thumbDataUrl,
         mimeType: p.mimeType,
         isPrimary: Boolean(p.isPrimary)
       });
@@ -1238,7 +1268,11 @@ async function handleFormSubmit(e) {
     showToast(editingId ? 'Modellino aggiornato ✓' : 'Modellino registrato ✓', 'cyan');
   } catch (err) {
     console.error('Errore salvataggio:', err);
-    showToast('Errore nel salvataggio locale!', 'error');
+    if (window.ModelKitStorage.isQuotaError(err)) {
+      showToast('⚠️ Spazio di archiviazione del browser esaurito: libera spazio o riduci le foto.', 'error');
+    } else {
+      showToast('Errore nel salvataggio locale!', 'error');
+    }
   }
 }
 
@@ -1281,13 +1315,12 @@ async function openDetailModal(model, isHistoryRestore = false) {
   $('detailHeaderTitle').textContent = `${model.name || 'SCHEDA DETTAGLIO'}${model.kitCode ? ` — ${model.kitCode}` : ''}`;
   const c = $('detailContentContainer');
 
-  const photos = await window.ModelKitStorage.listPhotos(model.id);
+  const photos = await window.ModelKitStorage.listPhotos(Number(model.id));
   const photoEntries = photos.map(p => {
-    const fullUrl = URL.createObjectURL(p.blob || p.thumbBlob);
-    const thumbUrl = URL.createObjectURL(p.thumbBlob || p.blob);
-    activeDetailUrls.push(fullUrl, thumbUrl);
+    const fullUrl = getPhotoDisplaySrc(p, false, activeDetailUrls);
+    const thumbUrl = getPhotoDisplaySrc(p, true, activeDetailUrls);
     return { id: p.id, fullUrl, thumbUrl, isPrimary: Boolean(p.isPrimary) };
-  });
+  }).filter(p => Boolean(p.fullUrl));
 
   const primaryEntry = photoEntries.find(p => p.isPrimary) || photoEntries[0];
   const mainPhotoSrc = primaryEntry ? primaryEntry.fullUrl : generateVintagePlaceholderSvg(model);
@@ -1436,17 +1469,36 @@ async function exportZipBackup() {
 
     const photosManifest = [];
     const zipEntries = [];
+    const modelById = new Map(models.map(m => [Number(m.id), normalizeModel(m)]));
 
     for (const p of photos) {
-      const ext = (p.mimeType === 'image/webp') ? 'webp' : (p.mimeType === 'image/png' ? 'png' : 'jpg');
+      let dataUrl = (typeof p.dataUrl === 'string' && p.dataUrl.startsWith('data:image/')) ? p.dataUrl : '';
+      let blob = p.blob || p.thumbBlob || null;
+      if (!blob && dataUrl) {
+        blob = window.ModelKitStorage.dataUrlToBlob(dataUrl);
+      }
+      if (!dataUrl && blob) {
+        try { dataUrl = await window.ModelKitStorage.blobToDataUrl(blob); } catch {}
+      }
+      if (!blob && !dataUrl) continue;
+
+      const mimeType = p.mimeType || (blob && blob.type) || 'image/jpeg';
+      const ext = (mimeType === 'image/webp') ? 'webp' : (mimeType === 'image/png' ? 'png' : 'jpg');
       const relPath = `photos/${p.id}.${ext}`;
-      const buf = new Uint8Array(await (p.blob || p.thumbBlob).arrayBuffer());
-      zipEntries.push({ name: relPath, data: buf });
+
+      if (blob) {
+        const buf = new Uint8Array(await blob.arrayBuffer());
+        zipEntries.push({ name: relPath, data: buf });
+      }
+
+      const ownerModel = modelById.get(Number(p.modelId));
       photosManifest.push({
         id: p.id,
-        modelId: p.modelId,
+        modelId: Number(p.modelId),
+        modelMatchKey: ownerModel ? getModelMatchKey(ownerModel) : '',
         file: relPath,
-        mimeType: p.mimeType || 'image/jpeg',
+        mimeType,
+        dataUrl,
         isPrimary: Boolean(p.isPrimary),
         createdAt: p.createdAt || new Date().toISOString()
       });
@@ -1534,24 +1586,44 @@ async function handleImportFileSelected(file) {
 
     if (isZip) {
       const buf = await file.arrayBuffer();
-      const entries = await window.ModelKitZip.parseZipArrayBuffer(buf);
+      const rawEntries = await window.ModelKitZip.parseZipArrayBuffer(buf);
+      // Normalizza i percorsi (slash / vs \) per compatibilità cross-device
+      const entries = new Map();
+      for (const [k, v] of rawEntries.entries()) {
+        entries.set(String(k || '').replace(/\\/g, '/'), v);
+      }
       const dbEntry = entries.get('database.json');
       if (!dbEntry) throw new Error('File database.json mancante nello ZIP.');
       const dbJson = JSON.parse(new TextDecoder('utf-8').decode(dbEntry));
       formatVersion = dbJson.formatVersion || 2;
       parsedModels = Array.isArray(dbJson.models) ? dbJson.models : [];
+
+      const backupModelKeyById = new Map();
+      for (const m of parsedModels) {
+        backupModelKeyById.set(String(m.id), getModelMatchKey(normalizeModel(m)));
+      }
+
       const manifest = Array.isArray(dbJson.photos) ? dbJson.photos : [];
       for (const pm of manifest) {
-        const bytes = entries.get(pm.file);
-        if (!bytes) continue;
-        const blob = new Blob([bytes], { type: pm.mimeType || 'image/jpeg' });
+        const normFile = String(pm.file || '').replace(/\\/g, '/');
+        const bytes = normFile ? entries.get(normFile) : null;
+        let dataUrl = (typeof pm.dataUrl === 'string' && pm.dataUrl.startsWith('data:image/')) ? pm.dataUrl : '';
+        let blob = null;
+        if (bytes && bytes.length > 0) {
+          blob = new Blob([bytes], { type: pm.mimeType || 'image/jpeg' });
+        } else if (dataUrl) {
+          blob = window.ModelKitStorage.dataUrlToBlob(dataUrl);
+        }
+        if (!blob && !dataUrl) continue;
         parsedPhotos.push({
           id: pm.id,
           modelId: pm.modelId,
+          modelMatchKey: pm.modelMatchKey || backupModelKeyById.get(String(pm.modelId)) || '',
           isPrimary: Boolean(pm.isPrimary),
-          mimeType: pm.mimeType || 'image/jpeg',
+          mimeType: pm.mimeType || (blob && blob.type) || 'image/jpeg',
           createdAt: pm.createdAt || new Date().toISOString(),
-          blob
+          blob,
+          dataUrl
         });
       }
     } else {
@@ -1562,8 +1634,45 @@ async function handleImportFileSelected(file) {
       } else if (data && Array.isArray(data.models)) {
         formatVersion = data.formatVersion || 1;
         parsedModels = data.models;
+        const backupModelKeyById = new Map();
+        for (const m of parsedModels) {
+          backupModelKeyById.set(String(m.id), getModelMatchKey(normalizeModel(m)));
+        }
+        if (Array.isArray(data.photos)) {
+          for (const pm of data.photos) {
+            const dataUrl = (typeof pm.dataUrl === 'string' && pm.dataUrl.startsWith('data:image/')) ? pm.dataUrl : '';
+            if (!dataUrl) continue;
+            const blob = window.ModelKitStorage.dataUrlToBlob(dataUrl);
+            parsedPhotos.push({
+              id: pm.id,
+              modelId: pm.modelId,
+              modelMatchKey: pm.modelMatchKey || backupModelKeyById.get(String(pm.modelId)) || '',
+              isPrimary: Boolean(pm.isPrimary),
+              mimeType: pm.mimeType || (blob && blob.type) || 'image/jpeg',
+              createdAt: pm.createdAt || new Date().toISOString(),
+              blob,
+              dataUrl
+            });
+          }
+        }
       } else {
         throw new Error('Formato JSON non riconosciuto.');
+      }
+      // Supporto anche per foto Base64 salvate direttamente nella proprietà legacy model.photo
+      for (const m of parsedModels) {
+        if (typeof m.photo === 'string' && m.photo.startsWith('data:image/') && !m.photo.startsWith('data:image/svg+xml')) {
+          const blob = window.ModelKitStorage.dataUrlToBlob(m.photo);
+          parsedPhotos.push({
+            id: `ph_legacy_${m.id}_${Math.random().toString(36).slice(2, 7)}`,
+            modelId: m.id,
+            modelMatchKey: getModelMatchKey(normalizeModel(m)),
+            isPrimary: true,
+            mimeType: (blob && blob.type) || 'image/jpeg',
+            createdAt: new Date().toISOString(),
+            blob,
+            dataUrl: m.photo
+          });
+        }
       }
     }
 
@@ -1610,45 +1719,69 @@ async function executeImport(mode) {
       await window.ModelKitStorage.clearAll();
 
       const idMap = new Map();
+      const keyToNewId = new Map();
       let nextId = 1;
       const toSave = [];
       for (const m of importedModels) {
         const oldId = m.id;
         const newId = Number(oldId) > 0 ? Number(oldId) : nextId++;
         if (newId >= nextId) nextId = newId + 1;
+        const modelCopy = { ...m, id: newId };
         idMap.set(String(oldId), newId);
-        toSave.push({ ...m, id: newId });
+        keyToNewId.set(getModelMatchKey(modelCopy), newId);
+        toSave.push(modelCopy);
       }
-      await window.ModelKitStorage.saveModelsBatch(toSave);
+
+      const modelMap = new Map(toSave.map(m => [Number(m.id), m]));
+      let photosSaved = 0;
 
       for (const p of importedPhotos) {
-        const targetModelId = idMap.get(String(p.modelId)) || Number(p.modelId);
-        const thumbBlob = await window.ModelKitStorage.createThumbnailBlob(p.blob);
-        await window.ModelKitStorage.savePhoto({
+        let targetModelId = idMap.get(String(p.modelId));
+        if (!targetModelId && p.modelMatchKey) {
+          targetModelId = keyToNewId.get(p.modelMatchKey);
+        }
+        if (!targetModelId && Number(p.modelId) > 0 && modelMap.has(Number(p.modelId))) {
+          targetModelId = Number(p.modelId);
+        }
+        if (!targetModelId) continue;
+
+        const thumbBlob = p.blob ? await window.ModelKitStorage.createThumbnailBlob(p.blob) : null;
+        const savedPhoto = await window.ModelKitStorage.savePhoto({
           id: p.id,
-          modelId: targetModelId,
+          modelId: Number(targetModelId),
           blob: p.blob,
           thumbBlob,
+          dataUrl: p.dataUrl,
           mimeType: p.mimeType,
-          isPrimary: p.isPrimary,
+          isPrimary: Boolean(p.isPrimary),
           createdAt: p.createdAt
         });
+        photosSaved++;
+
+        const owner = modelMap.get(Number(targetModelId));
+        if (owner && (p.isPrimary || !owner.primaryPhotoId)) {
+          owner.primaryPhotoId = savedPhoto.id;
+        }
       }
 
-      showToast(`♻️ Archivio sostituito: ${toSave.length} kit e ${importedPhotos.length} foto ✓`, 'cyan');
+      await window.ModelKitStorage.saveModelsBatch(toSave);
+      showToast(`♻️ Archivio sostituito: ${toSave.length} kit e ${photosSaved} foto ✓`, 'cyan');
     } else {
-      // MERGE mode (non-destructive: never overwrites user-modified local kits)
-      const existingList = await window.ModelKitStorage.listModels();
+      // MERGE mode (non-destructive: never overwrites user-modified local kits, ma importa sempre le foto mancanti)
+      const existingList = (await window.ModelKitStorage.listModels()).map(normalizeModel);
       const existingByKey = new Map();
+      const existingById = new Map();
       let maxId = 0;
       for (const m of existingList) {
         existingByKey.set(getModelMatchKey(m), m);
+        existingById.set(Number(m.id), m);
         maxId = Math.max(maxId, parseInt(m.id, 10) || 0);
       }
 
-      const existingPhotoIds = new Set((await window.ModelKitStorage.listAllPhotos()).map(p => p.id));
+      const existingPhotos = await window.ModelKitStorage.listAllPhotos();
+      const existingPhotoById = new Map(existingPhotos.map(p => [String(p.id), p]));
       const oldToLocalModelId = new Map();
-      const batchToSave = [];
+      const modelsToSaveById = new Map();
       let addedCount = 0;
       let mergedCount = 0;
       let skippedCount = 0;
@@ -1659,16 +1792,19 @@ async function executeImport(mode) {
         if (!existing) {
           maxId++;
           const newModel = { ...imp, id: maxId };
-          batchToSave.push(newModel);
+          modelsToSaveById.set(maxId, newModel);
           existingByKey.set(key, newModel);
+          existingById.set(maxId, newModel);
           oldToLocalModelId.set(String(imp.id), maxId);
           addedCount++;
         } else {
-          oldToLocalModelId.set(String(imp.id), existing.id);
-          // Only update an untouched catalog placeholder with imported user data
+          oldToLocalModelId.set(String(imp.id), Number(existing.id));
+          // Aggiorna i campi del kit solo se il kit locale non era stato modificato dall'utente
           if (!hasUserModifications(existing) && hasUserModifications(imp)) {
-            const merged = { ...existing, ...imp, id: existing.id };
-            batchToSave.push(merged);
+            const merged = { ...existing, ...imp, id: Number(existing.id) };
+            modelsToSaveById.set(Number(existing.id), merged);
+            existingByKey.set(key, merged);
+            existingById.set(Number(existing.id), merged);
             mergedCount++;
           } else {
             skippedCount++;
@@ -1676,26 +1812,44 @@ async function executeImport(mode) {
         }
       }
 
-      if (batchToSave.length > 0) {
-        await window.ModelKitStorage.saveModelsBatch(batchToSave);
-      }
-
       let photosAdded = 0;
       for (const p of importedPhotos) {
-        if (existingPhotoIds.has(p.id)) continue;
-        const targetModelId = oldToLocalModelId.get(String(p.modelId));
+        let targetModelId = oldToLocalModelId.get(String(p.modelId));
+        if (!targetModelId && p.modelMatchKey) {
+          const matchedModel = existingByKey.get(p.modelMatchKey);
+          if (matchedModel) targetModelId = Number(matchedModel.id);
+        }
         if (!targetModelId) continue;
-        const thumbBlob = await window.ModelKitStorage.createThumbnailBlob(p.blob);
-        await window.ModelKitStorage.savePhoto({
-          id: p.id,
-          modelId: targetModelId,
+
+        // Evita duplicati identici sullo stesso kit, ma non scartare foto con ID in collisione su kit diversi
+        const dup = existingPhotoById.get(String(p.id));
+        if (dup && Number(dup.modelId) === Number(targetModelId)) continue;
+        const photoIdToUse = dup ? undefined : p.id;
+
+        const thumbBlob = p.blob ? await window.ModelKitStorage.createThumbnailBlob(p.blob) : null;
+        const savedPhoto = await window.ModelKitStorage.savePhoto({
+          id: photoIdToUse,
+          modelId: Number(targetModelId),
           blob: p.blob,
           thumbBlob,
+          dataUrl: p.dataUrl,
           mimeType: p.mimeType,
-          isPrimary: p.isPrimary,
+          isPrimary: Boolean(p.isPrimary),
           createdAt: p.createdAt
         });
+        existingPhotoById.set(String(savedPhoto.id), savedPhoto);
         photosAdded++;
+
+        const owner = modelsToSaveById.get(Number(targetModelId)) || existingById.get(Number(targetModelId));
+        if (owner && !owner.primaryPhotoId) {
+          owner.primaryPhotoId = savedPhoto.id;
+          modelsToSaveById.set(Number(targetModelId), owner);
+        }
+      }
+
+      const batchToSave = Array.from(modelsToSaveById.values());
+      if (batchToSave.length > 0) {
+        await window.ModelKitStorage.saveModelsBatch(batchToSave);
       }
 
       showToast(`➕ Unione completata: ${addedCount} nuovi, ${mergedCount} aggiornati, ${skippedCount} mantenuti, ${photosAdded} foto ✓`, 'cyan');
@@ -1710,7 +1864,11 @@ async function executeImport(mode) {
     closeImportModal();
   } catch (err) {
     console.error('Errore durante importazione:', err);
-    showToast('Errore durante l\'importazione del backup', 'error');
+    if (window.ModelKitStorage.isQuotaError(err)) {
+      showToast('⚠️ Spazio di archiviazione del browser esaurito: impossibile importare tutte le foto.', 'error');
+    } else {
+      showToast('Errore durante l\'importazione del backup', 'error');
+    }
   }
 }
 

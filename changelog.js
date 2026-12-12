@@ -6,6 +6,15 @@
 
 window.APP_CHANGELOG = [
   {
+    version: '1.4.1',
+    date: '13 Dic 2026',
+    changes: [
+      'Corretto il salvataggio e ripristino delle foto nei backup tra Android e PC (sia in modalità Unisci che Sostituisci).',
+      'Serializzazione universale delle foto in formato JPEG Base64 (max 1200px) oltre ai file nello ZIP, con abbinamento sicuro per codice/modello.',
+      'Aggiunto avviso dedicato in caso di esaurimento spazio di archiviazione del browser (QuotaExceededError).'
+    ]
+  },
+  {
     version: '1.4.0',
     date: '12 Dic 2026',
     changes: [

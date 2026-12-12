@@ -141,10 +141,11 @@
 
   async function listPhotos(modelId) {
     const db = await openDb();
+    const numericId = Number(modelId);
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_PHOTOS, 'readonly');
       const idx = tx.objectStore(STORE_PHOTOS).index('modelId');
-      const req = idx.getAll(IDBKeyRange.only(modelId));
+      const req = idx.getAll(IDBKeyRange.only(numericId));
       req.onsuccess = () => {
         const arr = req.result || [];
         arr.sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
@@ -174,12 +175,70 @@
     });
   }
 
+  function isQuotaError(err) {
+    if (!err) return false;
+    const name = String(err.name || '');
+    const msg = String(err.message || '');
+    return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota/i.test(msg);
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      if (!blob) return resolve('');
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => reject(reader.error || new Error('Errore lettura immagine'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return null;
+    const commaIdx = dataUrl.indexOf(',');
+    if (commaIdx === -1) return null;
+    const header = dataUrl.slice(5, commaIdx);
+    const mimeMatch = header.match(/^([^;]+)/);
+    const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const b64 = dataUrl.slice(commaIdx + 1);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mimeType });
+  }
+
   async function savePhoto(photoRecord) {
     const db = await openDb();
+    let blob = photoRecord.blob || null;
+    let dataUrl = (typeof photoRecord.dataUrl === 'string' && photoRecord.dataUrl.startsWith('data:image/'))
+      ? photoRecord.dataUrl
+      : '';
+
+    if (!blob && dataUrl) {
+      blob = dataUrlToBlob(dataUrl);
+    }
+    if (blob && !dataUrl) {
+      try { dataUrl = await blobToDataUrl(blob); } catch {}
+    }
+
+    let thumbBlob = photoRecord.thumbBlob || blob;
+    let thumbDataUrl = (typeof photoRecord.thumbDataUrl === 'string' && photoRecord.thumbDataUrl.startsWith('data:image/'))
+      ? photoRecord.thumbDataUrl
+      : '';
+    if (!thumbBlob && thumbDataUrl) {
+      thumbBlob = dataUrlToBlob(thumbDataUrl);
+    }
+    if (thumbBlob && !thumbDataUrl) {
+      try { thumbDataUrl = await blobToDataUrl(thumbBlob); } catch {}
+    }
+
     const record = {
-      ...photoRecord,
       id: photoRecord.id || ('ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9)),
       modelId: Number(photoRecord.modelId),
+      blob,
+      thumbBlob: thumbBlob || blob,
+      dataUrl,
+      thumbDataUrl: thumbDataUrl || dataUrl,
+      mimeType: photoRecord.mimeType || (blob && blob.type) || 'image/jpeg',
       isPrimary: Boolean(photoRecord.isPrimary),
       createdAt: photoRecord.createdAt || new Date().toISOString()
     };
@@ -188,6 +247,7 @@
       const req = tx.objectStore(STORE_PHOTOS).put(record);
       req.onsuccess = () => resolve(record);
       req.onerror = () => reject(req.error);
+      tx.onabort = () => reject(tx.error || new Error('Transazione IndexedDB interrotta'));
     });
   }
 
@@ -201,18 +261,22 @@
     });
   }
 
-  // ─── IMAGE PROCESSING: MAX 1200PX + THUMB 300PX + WEBP/JPG ~80% + STRIP EXIF/GPS ──
+  // ─── IMAGE PROCESSING: MAX 1200PX + THUMB 300PX + JPEG ~80% + STRIP EXIF/GPS + DATA URL ──
   function canvasToBlob(canvas, quality = 0.80) {
-    return new Promise(resolve => {
-      canvas.toBlob(webpBlob => {
-        if (webpBlob && webpBlob.type === 'image/webp') {
-          resolve({ blob: webpBlob, mimeType: 'image/webp', ext: 'webp' });
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(jpgBlob => {
+        if (jpgBlob) {
+          resolve({ blob: jpgBlob, mimeType: 'image/jpeg', ext: 'jpg' });
         } else {
-          canvas.toBlob(jpgBlob => {
-            resolve({ blob: jpgBlob, mimeType: 'image/jpeg', ext: 'jpg' });
-          }, 'image/jpeg', quality);
+          try {
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            const fallbackBlob = dataUrlToBlob(dataUrl);
+            resolve({ blob: fallbackBlob, mimeType: 'image/jpeg', ext: 'jpg' });
+          } catch (e) {
+            reject(e);
+          }
         }
-      }, 'image/webp', quality);
+      }, 'image/jpeg', quality);
     });
   }
 
@@ -253,31 +317,40 @@
   }
 
   /**
-   * Ridimensiona a max 1200px (lato lungo), comprime WebP/JPG ~80%,
-   * rimuove EXIF/GPS (ridisegno su canvas) e genera miniatura ~300px.
+   * Ridimensiona a max 1200px (lato lungo), comprime JPEG ~80%,
+   * rimuove EXIF/GPS (ridisegno su canvas), genera miniatura ~300px
+   * e restituisce sia Blob che Data URL Base64 portabile tra dispositivi.
    */
   async function processImageFile(fileOrBlob, maxLongSide = 1200, thumbSide = 300, quality = 0.80) {
     const img = await loadImageFromFileOrBlob(fileOrBlob);
     const main = resizeToCanvas(img, maxLongSide);
     const mainRes = await canvasToBlob(main.canvas, quality);
+    const mainDataUrl = main.canvas.toDataURL('image/jpeg', quality);
     const thumb = resizeToCanvas(img, thumbSide);
     const thumbRes = await canvasToBlob(thumb.canvas, 0.78);
+    const thumbDataUrl = thumb.canvas.toDataURL('image/jpeg', 0.78);
     return {
       blob: mainRes.blob,
       thumbBlob: thumbRes.blob,
+      dataUrl: mainDataUrl,
+      thumbDataUrl,
       mimeType: mainRes.mimeType,
       ext: mainRes.ext,
       width: main.width,
       height: main.height,
-      size: mainRes.blob.size
+      size: mainRes.blob ? mainRes.blob.size : 0
     };
   }
 
   async function createThumbnailBlob(fileOrBlob, thumbSide = 300, quality = 0.78) {
-    const img = await loadImageFromFileOrBlob(fileOrBlob);
-    const thumb = resizeToCanvas(img, thumbSide);
-    const thumbRes = await canvasToBlob(thumb.canvas, quality);
-    return thumbRes.blob;
+    try {
+      const img = await loadImageFromFileOrBlob(fileOrBlob);
+      const thumb = resizeToCanvas(img, thumbSide);
+      const thumbRes = await canvasToBlob(thumb.canvas, quality);
+      return thumbRes.blob || fileOrBlob;
+    } catch {
+      return fileOrBlob;
+    }
   }
 
   async function requestPersistence() {
@@ -327,6 +400,9 @@
     deletePhotosByModel,
     processImageFile,
     createThumbnailBlob,
+    blobToDataUrl,
+    dataUrlToBlob,
+    isQuotaError,
     requestPersistence,
     getStorageEstimate
   };
