@@ -1370,38 +1370,55 @@ function printWishlistReport() {
   const rows = desired.map((m, idx) => `
     <tr>
       <td>${idx + 1}</td>
-      <td class="mono">${escHtml(m.kitCode || '—')}</td>
+      <td class="wishlist-print-mono">${escHtml(m.kitCode || '—')}</td>
       <td><strong>${escHtml(m.brand || '')}</strong> — ${escHtml(m.name || '')}</td>
-      <td class="mono center">${escHtml(m.scale || '—')}</td>
+      <td class="wishlist-print-mono wishlist-print-center">${escHtml(m.scale || '—')}</td>
       <td>${escHtml(m.notes || '')}</td>
     </tr>`).join('');
 
-  const html = `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Lista dei Desideri — mymodelkit</title>
-    <style>
-      body { font-family: Arial, sans-serif; color: #111; margin: 24px; }
-      h1 { font-size: 20px; margin: 0 0 4px; }
-      p.meta { font-size: 12px; color: #555; margin: 0 0 16px; }
-      table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-      th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
-      th { background: #0F1F1A; color: #F4F0E4; text-transform: uppercase; font-size: 11px; }
-      tr:nth-child(even) { background: #f7f7f5; }
-      .mono { font-family: Consolas, monospace; white-space: nowrap; }
-      .center { text-align: center; }
-    </style></head><body>
-    <h1>mymodelkit — Lista dei Desideri (${desired.length} kit)</h1>
-    <p class="meta">Stampato il ${today}</p>
-    <table><thead><tr><th>#</th><th>Codice</th><th>Descrizione Modello</th><th>Scala</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table>
-    <script>window.onload = function() { window.print(); };</script>
-  </body></html>`;
-
-  const w = window.open('', '_blank');
-  if (w) {
-    w.document.open();
-    w.document.write(html);
-    w.document.close();
-  } else {
-    showToast('Pop-up bloccato dal browser: consenti i pop-up per stampare', 'error');
+  // Stampa nativa inline via @media print: evita pop-up bloccati su Safari iOS/iPadOS e PWA
+  let printRoot = $('wishlistPrintRoot');
+  if (!printRoot) {
+    printRoot = document.createElement('div');
+    printRoot.id = 'wishlistPrintRoot';
+    printRoot.className = 'wishlist-print-root';
+    printRoot.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(printRoot);
   }
+
+  printRoot.innerHTML = `
+    <h1 class="wishlist-print-title">mymodelkit — Lista dei Desideri (${desired.length} kit)</h1>
+    <p class="wishlist-print-meta">Stampato il ${escHtml(today)}</p>
+    <table class="wishlist-print-table">
+      <thead>
+        <tr><th>#</th><th>Codice</th><th>Descrizione Modello</th><th>Scala</th><th>Note</th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  let cleaned = false;
+  const cleanupPrint = () => {
+    if (cleaned) return;
+    cleaned = true;
+    document.body.classList.remove('is-printing-wishlist');
+    window.removeEventListener('afterprint', cleanupPrint);
+  };
+
+  document.body.classList.add('is-printing-wishlist');
+  window.addEventListener('afterprint', cleanupPrint, { once: true });
+
+  // Chiamata sincrona dentro il gesto utente (richiesta da Safari iOS)
+  try {
+    window.print();
+  } catch (err) {
+    cleanupPrint();
+    showToast('Impossibile avviare la stampa su questo browser', 'error');
+    return;
+  }
+
+  // Fallback di sicurezza se il browser non emette afterprint (es. WebView iOS)
+  setTimeout(cleanupPrint, 2000);
 }
 
 // ─── BACKUP EXPORT (.ZIP) ────────────────────────────────────────────────────
@@ -1453,8 +1470,10 @@ async function exportZipBackup() {
 
     const zipBlob = window.ModelKitZip.createZipBlob(zipEntries);
 
-    // On mobile (Android/iOS), try native Web Share API with File first
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    // Rilevamento mobile incluso iPadOS 13+ (che espone MacIntel con touch)
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isMobile = /Android/i.test(navigator.userAgent) || isIOS;
     if (isMobile && navigator.share && typeof File !== 'undefined') {
       try {
         const zipFile = new File([zipBlob], fileName, { type: 'application/zip' });
@@ -1475,15 +1494,22 @@ async function exportZipBackup() {
       }
     }
 
-    // Standard download (PC & fallback)
-    const url = URL.createObjectURL(zipBlob);
+    // Download compatibile PC, Android e Safari iOS (DOM append + revoca ritardata Object URL)
+    const downloadBlob = zipBlob.type === 'application/zip'
+      ? zipBlob
+      : new Blob([zipBlob], { type: 'application/zip' });
+    const url = URL.createObjectURL(downloadBlob);
     const a = document.createElement('a');
     a.href = url;
     a.download = fileName;
+    a.rel = 'noopener';
+    a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 15000);
 
     markBackupCompleted();
     refreshStorageInfoPanel();
