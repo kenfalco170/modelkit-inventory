@@ -867,7 +867,10 @@ function closeAllModalsFromHistory() {
 function getPageFromHash() {
   const h = String(window.location.hash || '').toLowerCase();
   if (h === '#/guida' || h === '#guida') return 'guide';
-  if (h === '#/impostazioni' || h === '#impostazioni') return 'settings';
+  if (h === '#/impostazioni' || h === '#impostazioni' || h === '#/setup' || h === '#setup') return 'settings';
+  const p = String(window.location.pathname || '').toLowerCase().replace(/\/+$/, '');
+  if (p.endsWith('/guida')) return 'guide';
+  if (p.endsWith('/setup') || p.endsWith('/impostazioni')) return 'settings';
   return 'home';
 }
 

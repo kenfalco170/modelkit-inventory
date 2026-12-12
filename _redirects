@@ -1,0 +1,2 @@
+# Netlify SPA fallback: evita errori 404 su refresh di rotte interne (es. /guida, /setup, /impostazioni)
+/*    /index.html   200
