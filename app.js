@@ -53,7 +53,7 @@ let allModels = [];
 let primaryThumbMap = new Map();   // modelId -> { photoId, thumbUrl }
 let activeDetailUrls = [];         // ObjectURLs created for detail modal
 let filterStatus     = 'ALL';
-let toggleMyModelKit = true;  // Toggle indipendente "My Model Kit"
+let toggleMyModelKit = false; // Attivo di default solo se è presente almeno un kit in My Model Kit
 let toggleWishlist   = false; // Toggle indipendente "Lista desideri"
 let filterScale      = 'ALL';
 let filterCategory = 'ALL';
@@ -149,6 +149,10 @@ function normalizeModel(raw) {
   // Legacy string photo field is no longer used (user photos are binary Blobs in IndexedDB)
   m.photo = null;
   return m;
+}
+
+function hasMyModelKits(list = allModels) {
+  return Array.isArray(list) && list.some(m => MY_MODEL_STATUSES.includes(m.status));
 }
 
 function getModelMatchKey(m) {
@@ -522,6 +526,7 @@ function renderModelCard(model) {
       </div>
       <div class="card-actions-row">
         <button type="button" class="card-btn" data-action="detail" data-id="${model.id}">DETTAGLI</button>
+        <button type="button" class="card-btn" data-action="edit" data-id="${model.id}">MODIFICA</button>
       </div>
     </article>`;
 }
@@ -1292,12 +1297,17 @@ async function handleFormSubmit(e) {
       if (p.isPrimary) primaryPhotoId = saved.id;
     }
 
+    const hadMyModelsBefore = hasMyModelKits(allModels);
     model.primaryPhotoId = primaryPhotoId;
     await window.ModelKitStorage.saveModel(model);
     await refreshModelThumbInCache(model.id);
 
     allModels = (await window.ModelKitStorage.listModels()).map(normalizeModel);
+    if (!hadMyModelsBefore && hasMyModelKits(allModels)) {
+      toggleMyModelKit = true;
+    }
     populateBrandDatalist();
+    updateFilterUI();
     renderGrid();
     refreshStats();
     recordLocalModification();
@@ -1892,9 +1902,14 @@ async function executeImport(mode) {
       showToast(`➕ Unione completata: ${addedCount} nuovi, ${mergedCount} aggiornati, ${skippedCount} mantenuti, ${photosAdded} foto ✓`, 'cyan');
     }
 
+    const hadMyModelsBeforeImport = hasMyModelKits(allModels);
     allModels = (await window.ModelKitStorage.listModels()).map(normalizeModel);
+    if (!hadMyModelsBeforeImport && hasMyModelKits(allModels)) {
+      toggleMyModelKit = true;
+    }
     await rebuildPrimaryThumbCache();
     populateBrandDatalist();
+    updateFilterUI();
     renderGrid();
     refreshStats();
     refreshStorageInfoPanel();
@@ -2105,7 +2120,7 @@ function setupEventListeners() {
 
   $('btnResetFilters')?.addEventListener('click', () => {
     filterStatus = 'ALL';
-    toggleMyModelKit = true;
+    toggleMyModelKit = hasMyModelKits(allModels);
     toggleWishlist = false;
     filterScale = 'ALL';
     filterCategory = 'ALL';
@@ -2117,13 +2132,20 @@ function setupEventListeners() {
     renderGrid();
   });
 
-  // Grid Card Clicks (Delegation)
+  // Grid Card Clicks (Delegation: Dettagli / Modifica)
   $('modelsGrid')?.addEventListener('click', (e) => {
+    const actionBtn = e.target.closest('button[data-action]');
     const card = e.target.closest('.model-card');
     if (!card) return;
     const id = Number(card.dataset.id);
     const model = allModels.find(m => Number(m.id) === id);
-    if (model) openDetailModal(model);
+    if (!model) return;
+    if (actionBtn && actionBtn.dataset.action === 'edit') {
+      e.stopPropagation();
+      openEditModelModal(model);
+      return;
+    }
+    openDetailModal(model);
   });
   $('modelsGrid')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -2427,8 +2449,10 @@ async function bootSystem() {
     }
 
     allModels = models.map(normalizeModel);
+    toggleMyModelKit = hasMyModelKits(allModels);
     await rebuildPrimaryThumbCache();
     populateBrandDatalist();
+    updateFilterUI();
     renderGrid();
     refreshStats();
     updateBackupReminderBanner();

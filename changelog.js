@@ -6,6 +6,14 @@
 
 window.APP_CHANGELOG = [
   {
+    version: '1.6.0',
+    date: '19 Dic 2026',
+    changes: [
+      'Filtro "My Model Kit" attivo di default solo se è presente almeno un modellino nel catalogo personale (si attiva automaticamente al primo inserimento o importazione backup).',
+      'Aggiunto il pulsante rapido "Modifica" accanto a "Dettagli" su tutte le schede dei modellini, con stile uniforme e layout 50/50 responsive su desktop e Android.'
+    ]
+  },
+  {
     version: '1.5.0',
     date: '13 Dic 2026',
     changes: [

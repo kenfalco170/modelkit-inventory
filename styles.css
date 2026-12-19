@@ -3773,9 +3773,20 @@ textarea:disabled {
 .card-actions-row {
   background: #11231D;
   border-top: 1.5px solid #2E4A40;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
 }
-/* Bottone principale "DETTAGLI": oro #E3B23C con testo scuro #0F1F1A */
+/* Bottoni principali scheda ("DETTAGLI" e "MODIFICA"): oro #E3B23C con testo scuro #0F1F1A */
 .card-btn {
+  width: 100%;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 8px 10px;
   background: #E3B23C;
   color: #0F1F1A;
   border: 2px solid #E3B23C;
